@@ -172,7 +172,7 @@
     });
   }
   function chg(){ try{ window.dispatchEvent(new Event('aplus-offline')); }catch(e){} }
-  function st(t){ lastSt=t||''; var e=$('p-st'); if(e) e.textContent=lastSt; }
+  function st(t){ lastSt=t||''; if(savingN!=null){ try{ window.dispatchEvent(new CustomEvent('aplus-save-st',{detail:{n:savingN,t:lastSt}})); }catch(e){} } var e=$('p-st'); if(e) e.textContent=lastSt; }
   function removeSaved(l){ caches.open(CACHE).then(function(c){ return c.delete(key(l)); }).then(function(){ chg(); paintExtra(l,'اتمسحت النسخة المحفوظة.'); }); }
   function gate(){
     return new Promise(function(res,rej){
@@ -194,8 +194,10 @@
       m.querySelector('#off-ok').onclick=submit; inp.addEventListener('keydown',function(e){ if(e.key==='Enter') submit(); }); inp.focus();
     });
   }
+  var savingN=null;
+  function toggleSave(l){ isSaved(l).then(function(s){ if(s){ removeSaved(l); } else { savingN=l.n; saveOffline(l); } }); }
   function saveOffline(l){
-    if(busy) return;
+    if(busy) return; savingN=l.n;
     if(!hasCache()){ st('المتصفح ده مش بيدعم الحفظ.'); return; }
     gate().then(function(){
       busy=true; st('بحمّل…');
@@ -206,12 +208,12 @@
         if(!rd) return r.blob();
         return (function pump(){ return rd.read().then(function(x){ if(x.done) return new Blob(parts,{type:'video/mp4'}); parts.push(x.value); got+=x.value.length; if(tot) st('بحمّل '+Math.round(got*100/tot)+'%'); return pump(); }); })();
       }).then(function(b){ return caches.open(CACHE).then(function(c){ return c.put(key(l),new Response(b,{headers:{'Content-Type':'video/mp4'}})); }); })
-      .then(function(){ busy=false; chg(); paintExtra(l,'اتحفظ على الجهاز ✓'); })
-      .catch(function(e){ busy=false; st('فشل الحفظ. جرّب تاني.'); });
+      .then(function(){ busy=false; savingN=null; chg(); paintExtra(l,'اتحفظ على الجهاز ✓'); })
+      .catch(function(e){ busy=false; st('فشل الحفظ. جرّب تاني.'); setTimeout(function(){ savingN=null; chg(); },2500); });
     }).catch(function(e){ if(e&&e.message==='login'){ st('سجّل دخول الأول.'); if(S()&&S().login) S().login(); } });
   }
   window.addEventListener('pagehide',flushPos);
   window.addEventListener('offline',function(){ say('انت أوفلاين. الموقع والاختبارات والتقدم شغالين، والفيديوهات والملخصات المحفوظة بس هي اللي تفتح.'); });
   window.addEventListener('online',function(){ say(''); });
-  window.AplusMedia={savedStatus:savedStatus,canPlay:canPlay,play:play,hide:hide,active:active,hasPdf:hasPdf,openPdf:openPdf};
+  window.AplusMedia={savedStatus:savedStatus,canPlay:canPlay,play:play,hide:hide,active:active,hasPdf:hasPdf,openPdf:openPdf,toggleSave:toggleSave};
 })();

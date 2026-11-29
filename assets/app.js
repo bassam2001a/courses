@@ -63,7 +63,7 @@
     window.onYouTubeIframeAPIReady=function(){ if(prev) prev(); cb(); };
     if(!apiLoading){ apiLoading=true; var sc=document.createElement('script'); sc.src='https://www.youtube.com/iframe_api'; document.head.appendChild(sc); }
   }
-  var QUIZ_GATE_ON=true; /* set to true to require passing the previous lesson's quiz */
+  var QUIZ_GATE_ON=(window.QUIZ_GATE_ENFORCE===true); /* OFF by default: all videos open. Set window.QUIZ_GATE_ENFORCE=true (e.g. in data/media.js) to require passing the previous lesson's quiz again */
   function gatedBy(l){ if(!QUIZ_GATE_ON) return null; var i=data.indexOf(l); if(i<=0) return null; var p=data[i-1]; return (window.QUIZ_GATE&&QUIZ_GATE[p.id]&&QUIZ[p.id]&&!passed(p.id))?p:null; }
   function paintPlayerQuiz(l){
     var pq=document.getElementById('p-quiz'); if(!pq) return;
@@ -127,7 +127,7 @@
 
   function buildQuiz(li, l, inPlayer){
     var box=document.createElement('div'); box.className='quiz'; box.hidden=true;
-    var qs=QUIZ[l.id].q, gate=!!(window.QUIZ_GATE&&QUIZ_GATE[l.id]), nxt=data[data.indexOf(l)+1];
+    var qs=QUIZ[l.id].q, gate=QUIZ_GATE_ON&&!!(window.QUIZ_GATE&&QUIZ_GATE[l.id]), nxt=data[data.indexOf(l)+1];
     var step=0, answers=[];
     function note(){ return '<p class="quiz-note">'+qs.length+(COURSE.topicQuiz?' أسئلة على موضوع الدرس (مش من كلام المدرّس بالحرف). ':' أسئلة من ملخص الدرس. ')+'اضغط على الإجابة وهتنقل للسؤال اللي بعده. لازم '+PASS+'% ('+Math.ceil(qs.length*PASS/100)+' من '+qs.length+')'+(gate&&nxt?' عشان يتفتح الدرس اللي بعده وتقدر تعلّم الدرس ده «خلصت».':' عشان تقدر تعلّم الدرس ده «خلصت».')+'</p>'; }
     function showResult(){
@@ -207,7 +207,7 @@
               '<span class="dur">'+fmt(l.dur)+'</span>'+((resume.pos[l.id]>0)?'<button class="resume-btn" type="button">كمّل من '+clock(resume.pos[l.id])+'</button>':'')+
               '<button class="note-btn'+(hasNote?' has':'')+'" type="button">ملاحظة</button>'+
               ((window.AplusMedia&&AplusMedia.hasPdf(l))?'<button class="pdf-btn" type="button">PDF</button>':'')+
-              '<span class="ob ob-v" data-k="v"></span>'+((window.AplusMedia&&AplusMedia.hasPdf(l))?'<span class="ob ob-p" data-k="p"></span>':'')+
+              '<button type="button" class="ob ob-v" data-k="v"></button>'+((window.AplusMedia&&AplusMedia.hasPdf(l))?'<span class="ob ob-p" data-k="p"></span>':'')+
               (qz?'<button class="quiz-btn'+(qp?' pass':'')+'" type="button">'+(qp?'اختبار ✓':'اختبار')+'</button>':'')+
             '</div>'+
             (gatedBy(l)?'<div class="lock">🔒 اتفرج على الدرس اللي قبله وحل اختباره الأول.</div>':'')+''+
@@ -250,9 +250,9 @@
         var l=byId(li.getAttribute('data-id')); if(!l) return;
         var n=String(l.n), v=li.querySelector('.ob-v'), p=li.querySelector('.ob-p');
         if(v){
-          if(!m.hv[n]){ v.className='ob ob-v yt'; v.textContent='يوتيوب فقط (مفيش أوفلاين)'; }
-          else if(m.v[n]){ v.className='ob ob-v on'; v.textContent='الفيديو: محفوظ أوفلاين ✓'; }
-          else { v.className='ob ob-v off'; v.textContent='الفيديو: مش محفوظ'; }
+          if(!m.hv[n]){ v.className='ob ob-v yt'; v.textContent='يوتيوب فقط (مفيش أوفلاين)'; v.disabled=true; }
+          else if(m.v[n]){ v.className='ob ob-v on act'; v.textContent='محفوظ أوفلاين ✓ (مسح)'; }
+          else { v.className='ob ob-v off act'; v.textContent='⬇ حفظ أوفلاين'; }
         }
         if(p){
           if(m.p[n]){ p.className='ob ob-p on'; p.textContent='الملخص: محفوظ ✓'; }
@@ -261,6 +261,14 @@
       });
     });
   }
+  list.addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('.ob-v.act'); if(!b||!window.AplusMedia||!AplusMedia.toggleSave) return;
+    var li=b.closest('.lesson'), l=li&&byId(li.getAttribute('data-id')); if(l) AplusMedia.toggleSave(l);
+  });
+  window.addEventListener('aplus-save-st',function(e){
+    var d=e.detail||{}; var li=list.querySelector('.lesson[data-id="'+(byId2(d.n)||'')+'"]'); var b=li&&li.querySelector('.ob-v'); if(b&&d.t) b.textContent=d.t;
+  });
+  function byId2(n){ for(var i=0;i<data.length;i++){ if(String(data[i].n)===String(n)) return data[i].id; } return null; }
   var offT=null;
   window.addEventListener('aplus-offline',function(){ clearTimeout(offT); offT=setTimeout(paintOff,250); });
   q.addEventListener('input', render);

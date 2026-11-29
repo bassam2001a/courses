@@ -272,3 +272,8 @@ body.has-stb .brk{bottom:68px}
 .stb-p[hidden],.stb-p [hidden]{display:none!important}
 .stb-p .tp-n{font-size:22px;font-weight:700;margin-bottom:10px}
 .stb-p .tp-c,.stb-p .tp-a{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+
+button.ob{font-family:inherit;cursor:default;color:inherit;background:none}
+button.ob.act{cursor:pointer}
+button.ob.act.off{background:var(--accent-soft);color:var(--accent);border-color:#c3e3f3;font-weight:700}
+button.ob:disabled{opacity:1}
