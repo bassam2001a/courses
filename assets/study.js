@@ -17,13 +17,14 @@
     return n;
   }
   function sumDays(h,n){ return daysBack(n).reduce(function(a,x){ return a+(h[x.k]|0); },0); }
-  function minsTxt(s){ return M.fmt(s); }
+  function minsTxt(s){ s=s|0; if(s<60) return s>0?'أقل من دقيقة':'0 دقيقة'; return M.fmt(s); }
   /* manual timer: adds time only when no lesson video is playing (the lesson pages already count that) */
   var last=Date.now();
+  st.run=false; save();
   function tick(){
     var now=Date.now(), d=Math.floor((now-last)/1000);
     last=now;
-    if(!st.run||d<=0) return;
+    if(!st.run||d<=0||document.hidden) return;
     if(d>GAP){ return; }
     var playing=!!(window.AplusIsPlaying&&window.AplusIsPlaying());
     st.sess+=d; if(!playing) M.addSeconds(d);
@@ -99,7 +100,7 @@
     $('b-file').addEventListener('change',function(e){ importBackup(e.target.files&&e.target.files[0]); e.target.value=''; });
     setInterval(tick,1000);
     document.addEventListener('visibilitychange',function(){ last=Date.now(); });
-    window.addEventListener('pagehide',function(){ tick(); save(); });
+    window.addEventListener('pagehide',function(){ tick(); st.run=false; save(); paint(); });
     paint();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
