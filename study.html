@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0369a1">
+<title>وقت المذاكرة — مكتبة كورساتي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="assets/theme.js?v=81"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230369a1'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css?v=81">
+<link rel="stylesheet" href="assets/design.css?v=81">
+</head>
+<body class="study-page">
+<a class="skip" href="#main">روح للمحتوى</a>
+<div class="wrap" id="main">
+  <header class="bar">
+    <a class="back" href="index.html">→ الرئيسية</a>
+    <h1>وقت المذاكرة</h1>
+    <p class="sub">شغّل المؤقت وقت ما تذاكر، ووقت فيديوهات الدروس بيتحسب لوحده.</p>
+  </header>
+
+  <section class="panel timer-panel" aria-labelledby="t-h">
+    <h2 id="t-h">المؤقت</h2>
+    <p class="t-state" id="t-state" aria-live="polite"></p>
+    <div class="clock" id="t-clock" aria-label="الوقت في الجلسة">00:00</div>
+    <div class="t-acts">
+      <button class="btn primary big" id="t-toggle" type="button" aria-pressed="false">ابدأ</button>
+      <button class="btn" id="t-reset" type="button" hidden>صفّر الجلسة</button>
+    </div>
+    <p class="hint">المؤقت بيقف لما تقفله أو لما الموبايل ينام. فيديو الدرس بيتحسب في الخلفية من غير ما تشغّل المؤقت.</p>
+  </section>
+
+  <section class="stats" aria-label="ملخص المذاكرة">
+    <div class="stat"><span class="stat-l">النهارده</span><b class="stat-v" id="s-today">—</b><span class="stat-s" id="s-goal"></span></div>
+    <div class="stat"><span class="stat-l">آخر 7 أيام</span><b class="stat-v" id="s-week">—</b></div>
+    <div class="stat"><span class="stat-l">آخر 30 يوم</span><b class="stat-v" id="s-month">—</b></div>
+    <div class="stat"><span class="stat-l">السلسلة</span><b class="stat-v stat-txt" id="s-streak">—</b></div>
+  </section>
+
+  <section class="panel" aria-labelledby="c-h">
+    <div class="panel-h">
+      <h2 id="c-h">التاريخ</h2>
+      <div class="seg" role="group" aria-label="المدة">
+        <button type="button" class="chip" data-range="7" aria-pressed="true">7 أيام</button>
+        <button type="button" class="chip" data-range="30" aria-pressed="false">30 يوم</button>
+      </div>
+    </div>
+    <div class="chart chart-7" id="chart" role="img" aria-label="رسم بياني لوقت المذاكرة"></div>
+    <p class="hint" id="chart-list"></p>
+    <p class="hint">العمود الغامق يعني إنك وصلت لدقيقة على الأقل في اليوم.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="b-h">
+    <h2 id="b-h">نسخة احتياطية</h2>
+    <p class="hint">حمّل ملف فيه كل أيام المذاكرة، ولو غيّرت الجهاز استرجعه منه.</p>
+    <div class="t-acts">
+      <button class="btn" id="b-export" type="button">تحميل نسخة احتياطية</button>
+    </div>
+    <label class="f file-l" for="b-file">استرجع من ملف نسخة</label>
+    <input id="b-file" type="file" accept=".json,application/json">
+    <p class="msg" id="b-msg" role="status"></p>
+  </section>
+
+  <footer>كل البيانات دي على جهازك بس. مفيش حاجة بتتبعت لأي حد.</footer>
+</div>
+<script src="assets/motiv.js?v=81"></script>
+<script src="assets/study.js?v=81"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+</body>
+</html>

@@ -82,10 +82,20 @@
   var BK='aplus-break-v1', LIMIT=window.__BRK_LIMIT||2700, SNOOZE=600, GAP=300;
   var bs={acc:0,last:0,pend:false}, bnode=null;
   function bload(){ try{ var t0=JSON.parse(localStorage.getItem(BK)||'null'); if(t0&&t0.d===dkey()){ bs=t0; } else if(t0){ bs={acc:0,last:0,pend:false,d:dkey()}; } }catch(e){} }
-  var SK='aplus-study-day';
+  var SK='aplus-study-day', HK='aplus-study-hist-v1';
   function dkey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
-  function sget(){ try{ var o=JSON.parse(localStorage.getItem(SK)||'null'); if(o&&o.d===dkey()) return o.s|0; }catch(e){} return 0; }
-  function sadd(n){ try{ localStorage.setItem(SK,JSON.stringify({d:dkey(),s:sget()+n})); }catch(e){} }
+  /* study history: { "YYYY-MM-DD": seconds }. Old single-day total is migrated once. */
+  var hist={};
+  try{ var hh=JSON.parse(localStorage.getItem(HK)||'null'); if(hh&&typeof hh==='object') hist=hh; }catch(e){}
+  try{ var old=JSON.parse(localStorage.getItem(SK)||'null'); if(old&&old.d){ var op=String(old.d).split('-'); var ok=op[0]+'-'+('0'+op[1]).slice(-2)+'-'+('0'+op[2]).slice(-2); if(!(ok in hist)) hist[ok]=(old.s|0); } }catch(e){}
+  function hsave(){ try{ localStorage.setItem(HK,JSON.stringify(hist)); }catch(e){} }
+  function sget(){ return (hist[day()]|0); }
+  function sadd(n){ var t=day(); hist[t]=(hist[t]|0)+n; hsave(); }
+  function histCopy(){ var o={}; Object.keys(hist).forEach(function(k){ o[k]=hist[k]; }); return o; }
+  function histMerge(obj){ /* keeps the larger value per day, never lowers existing days */
+    var n=0; Object.keys(obj||{}).forEach(function(k){ if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return; var v=Math.max(0,Math.floor(+obj[k]||0)); if(v>(hist[k]|0)){ hist[k]=v; n++; } });
+    hsave(); return n;
+  }
   function fmt(sec){ var m=Math.floor(sec/60), h=Math.floor(m/60); m=m%60;
     if(h===0) return m<=1?'دقيقة':(m===2?'دقيقتين':(m<=10?m+' دقايق':m+' دقيقة'));
     var hs=h===1?'ساعة':(h===2?'ساعتين':h+(h<=10?' ساعات':' ساعة'));
@@ -158,6 +168,7 @@
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',stbInit); else stbInit();
   window.Motiv.studyToday=sget; window.Motiv.fmt=fmt;
+  window.Motiv.addSeconds=sadd; window.Motiv.history=histCopy; window.Motiv.mergeHistory=histMerge; window.Motiv.day=day;
   window.Motiv.breakNow=function(){ bs.acc=LIMIT; bs.last=Date.now(); btick(); };
   window.addEventListener('DOMContentLoaded',function(){
     var el=document.getElementById('daily'); if(!el) return;

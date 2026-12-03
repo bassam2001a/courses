@@ -50,7 +50,23 @@
     if(t<3) return;
     resume.pos[curLesson.id]=Math.floor(t); setLast(curLesson.id); resume.ts=Date.now(); saveR();
   }
+  var SPK='aplus-speed-v1', RATES=[0.75,1,1.25,1.5,2];
+  function getRate(){ try{ var r=+localStorage.getItem(SPK); return RATES.indexOf(r)>-1?r:1; }catch(e){ return 1; } }
+  function applyRate(){ var r=getRate(); try{ if(ytp&&ytReady&&ytp.setPlaybackRate) ytp.setPlaybackRate(r); }catch(e){} if(window.AplusMedia&&AplusMedia.setRate) AplusMedia.setRate(r); }
+  function paintSpeed(){ var r=getRate(); Array.prototype.forEach.call(document.querySelectorAll('#speed .speed-b'),function(b){ b.setAttribute('aria-pressed',+b.getAttribute('data-r')===r?'true':'false'); }); }
+  function setRate(r){ try{ localStorage.setItem(SPK,String(r)); }catch(e){} applyRate(); paintSpeed(); }
+  window.AplusSpeed={get:getRate,set:setRate};
+  function buildSpeed(){
+    var pl=document.getElementById('player'); if(!pl||document.getElementById('speed')) return;
+    var box=document.createElement('div'); box.className='speed'; box.id='speed'; box.setAttribute('role','group'); box.setAttribute('aria-label','سرعة الفيديو');
+    box.innerHTML='<span class="speed-l">السرعة</span>'+RATES.map(function(r){ return '<button type="button" class="speed-b" data-r="'+r+'" aria-pressed="false">'+(r===1?'عادي':r+'×')+'</button>'; }).join('');
+    box.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.speed-b'); if(b) setRate(+b.getAttribute('data-r')); });
+    var bar=pl.querySelector('.player-bar'); if(bar) bar.insertAdjacentElement('afterend',box); else pl.insertBefore(box,pl.firstChild);
+    paintSpeed();
+  }
+  function offOn(){ return !!(window.AplusMedia&&AplusMedia.enabled&&AplusMedia.enabled()); }
   function onState(ev){
+    if(ev.data===1) applyRate();
     if(ev.data===1){ if(!tick) tick=setInterval(function(){ savePos(); paintResume(); },4000); }
     else { if(tick){ clearInterval(tick); tick=null; } if(ev.data===2) { savePos(); paintResume(); } }
     if(ev.data===0 && curLesson){
@@ -108,7 +124,7 @@
       if(ytp){ pending={id:l.id,t:startAt}; return; }
       ytp=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',videoId:l.id,
         playerVars:{rel:0,autoplay:1,start:startAt,playsinline:1,enablejsapi:1,origin:location.origin},
-        events:{onReady:function(){ ytReady=true; if(pending){ ytp.loadVideoById({videoId:pending.id,startSeconds:pending.t}); pending=null; } },onStateChange:onState}});
+        events:{onReady:function(){ ytReady=true; applyRate(); if(pending){ ytp.loadVideoById({videoId:pending.id,startSeconds:pending.t}); pending=null; } },onStateChange:onState}});
     });
     paintResume();
   }
@@ -207,7 +223,7 @@
               '<span class="dur">'+fmt(l.dur)+'</span>'+((resume.pos[l.id]>0)?'<button class="resume-btn" type="button">كمّل من '+clock(resume.pos[l.id])+'</button>':'')+
               '<button class="note-btn'+(hasNote?' has':'')+'" type="button">ملاحظة</button>'+
               ((window.AplusMedia&&AplusMedia.hasPdf(l))?'<button class="pdf-btn" type="button">PDF</button>':'')+
-              '<button type="button" class="ob ob-v" data-k="v"></button>'+((window.AplusMedia&&AplusMedia.hasPdf(l))?'<span class="ob ob-p" data-k="p"></span>':'')+
+              (offOn()?'<button type="button" class="ob ob-v" data-k="v"></button>':'')+((window.AplusMedia&&AplusMedia.hasPdf(l))?'<span class="ob ob-p" data-k="p"></span>':'')+
               (qz?'<button class="quiz-btn'+(qp?' pass':'')+'" type="button">'+(qp?'اختبار ✓':'اختبار')+'</button>':'')+
             '</div>'+
             (gatedBy(l)?'<div class="lock">🔒 اتفرج على الدرس اللي قبله وحل اختباره الأول.</div>':'')+''+
@@ -294,5 +310,5 @@
     var blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ملاحظات-كورس-'+COURSE.file+'.txt'; a.click();
   });
-  paintProgress(); paintResume(); render();
+  buildSpeed(); paintProgress(); paintResume(); render();
 })();
