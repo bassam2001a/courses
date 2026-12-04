@@ -139,7 +139,7 @@
   function tpaint(){
     if(!tpan) return;
     var run=tend&&!tdone;
-    tpan.querySelector('.tp-n').textContent=tdone?'خلص البريك. يلا نكمل 💪':(run?mmss(tend-Date.now()):'خد بريك كام دقيقة؟');
+    tpan.querySelector('.tp-n').textContent=tdone?'خلص البريك. يلا نكمل':(run?mmss(tend-Date.now()):'خد بريك كام دقيقة؟');
     tpan.querySelector('.tp-c').hidden=!!(run||tdone);
     tpan.querySelector('[data-a=stop]').hidden=!run;
     tpan.querySelector('[data-a=ok]').hidden=!tdone;

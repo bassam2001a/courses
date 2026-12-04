@@ -1,4 +1,4 @@
-/* Base design system (v83). Tokens first, then components. Every class and id used by the scripts is kept. */
+/* Base design system (v84). Tokens first, then components. Every class and id used by the scripts is kept. */
 :root{
   /* palette: light */
   --bg:#f5f7fa; --card:#ffffff; --card-2:#f9fbfd; --ink:#0e1a25; --muted:#44525f;
@@ -7,7 +7,7 @@
   --warn:#8a4d00; --warn-soft:#fdf3e4; --warn-line:#f1d9b4;
   --ok:#0b6b4b; --bad:#b42318;
   --focus:#1d4ed8;
-  --grad:linear-gradient(135deg,#0891b2 0%,#2563eb 100%);
+  --grad:linear-gradient(135deg,#0e7490 0%,#2563eb 100%);
   /* scale */
   --radius-lg:20px; --radius:14px; --radius-sm:10px;
   --gap:12px; --pad:16px;
@@ -202,6 +202,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);cursor:po
 .speed-l{font-size:13px;color:var(--muted);margin-inline-end:4px}
 .speed-b{border:1px solid var(--line-2);background:var(--card);color:var(--ink);min-height:36px;min-width:44px;padding:4px 10px;border-radius:999px;font-size:13.5px;cursor:pointer}
 .speed-b[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff;font-weight:700}
+@media(max-width:420px){.speed{gap:5px;padding:10px 12px}.speed-b{min-width:0;padding:4px 8px;font-size:13px}}
 
 /* offline badges */
 .ob{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;line-height:1.5;background:transparent}

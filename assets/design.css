@@ -1,4 +1,4 @@
-/* Design layer (v83): fonts, top bar, phone bottom nav, study bar and break bar, goal ring. Loads after styles.css. */
+/* Design layer (v84): fonts, top bar, phone bottom nav, study bar and break bar, goal ring. Loads after styles.css. */
 @font-face{font-family:"Cairo";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/cairo-arabic-400-normal.woff2") format("woff2")}
 @font-face{font-family:"Cairo";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/cairo-arabic-700-normal.woff2") format("woff2")}
 
