@@ -45,6 +45,7 @@
     var h=M.history(), t=h[dayKey(new Date())]|0;
     $('s-today').textContent=t?minsTxt(t):'لسه ما ذاكرتش النهارده';
     $('s-goal').textContent=t>=GOAL?'وصلت لهدف النهارده':'الهدف دقيقة على الأقل';
+    var ring=$('s-today').parentNode; if(ring) ring.style.setProperty('--p',Math.min(100,Math.round(t*100/GOAL))+'%');
     $('s-week').textContent=minsTxt(sumDays(h,7))||'0';
     $('s-month').textContent=minsTxt(sumDays(h,30))||'0';
     var s=streak(h); $('s-streak').textContent=s?s+(s===1?' يوم':' أيام')+' ورا بعض':'ابدأ سلسلتك النهارده';

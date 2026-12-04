@@ -133,7 +133,7 @@
   function stbPaint(){
     if(!stb) return;
     var t=sget(); stb.querySelector('.stb-t').textContent=t>=60?'ذاكرت النهارده '+fmt(t):'لسه ما ذاكرتش النهارده';
-    var bt=stb.querySelector('.stb-b'); bt.textContent=tend&&!tdone?'☕ '+mmss(tend-Date.now()):'☕ بريك';
+    var bt=stb.querySelector('.stb-b'); bt.textContent=tend&&!tdone?mmss(tend-Date.now()):'بريك';
   }
   function tstop(){ tend=0; tdone=false; try{ localStorage.removeItem(TK); }catch(e){} document.title=document.title.replace(/^⏰ /,''); stbPaint(); }
   function tpaint(){
@@ -156,7 +156,7 @@
   function stbInit(){
     if(stb||!document.body||!/(aplus|network|english)\.html/.test(location.pathname)) return;
     stb=document.createElement('div'); stb.className='stb';
-    stb.innerHTML='<span class="stb-t"></span><button type="button" class="btn stb-b">☕ بريك</button>';
+    stb.innerHTML='<span class="stb-t"></span><button type="button" class="btn stb-b">بريك</button>';
     tpan=document.createElement('div'); tpan.className='stb-p'; tpan.hidden=true; tpan.setAttribute('role','dialog');
     tpan.innerHTML='<div class="tp-n"></div><div class="tp-c"><button type="button" class="btn" data-m="5">5 دقايق</button><button type="button" class="btn" data-m="10">10 دقايق</button><button type="button" class="btn" data-m="15">15 دقيقة</button></div><div class="tp-a"><button type="button" class="btn" data-a="stop">إلغاء البريك</button><button type="button" class="btn primary" data-a="ok">تمام</button><button type="button" class="btn" data-a="close">إغلاق</button></div>';
     document.body.appendChild(tpan); document.body.appendChild(stb); document.body.classList.add('has-stb');

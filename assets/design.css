@@ -1,99 +1,70 @@
-/* Design layer (v81): Arabic-first, RTL, mobile-first. Loads after styles.css and keeps every existing class working. */
+/* Design layer (v83): fonts, top bar, phone bottom nav, study bar and break bar, goal ring. Loads after styles.css. */
 @font-face{font-family:"Cairo";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/cairo-arabic-400-normal.woff2") format("woff2")}
 @font-face{font-family:"Cairo";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/cairo-arabic-700-normal.woff2") format("woff2")}
 
-:root{
-  --bg:#f4f6f9; --card:#ffffff; --ink:#111827; --muted:#4b5563;
-  --line:#dfe4ea; --accent:#0b6e8a; --accent-soft:#e3f2f6; --warn:#9a5b00;
-  --focus:#1d4ed8; --radius:14px; --gap:12px;
-  --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.06);
-}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{
-  font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
-  font-size:16px; line-height:1.75; letter-spacing:0;
-  text-rendering:optimizeLegibility;
-}
-h1,h2,h3{line-height:1.35}
-b,strong{font-weight:700}
-.wrap{padding-inline:16px;padding-bottom:64px}
-@media(min-width:1024px){ .wrap{max-width:980px;padding-inline:24px} }
-
-/* focus and touch targets */
-:focus{outline:none}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
-.btn,.chip,.ob,.speed-b,.note-btn,.quiz-btn,.resume-btn,.pdf-btn,.theme-btn{min-height:40px}
-.btn,.chip,.speed-b{touch-action:manipulation}
-a.card:focus-visible,.lesson:focus-within{outline-offset:3px}
-
-/* skip link */
-.skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;z-index:50;font-weight:700}
-.skip:focus{top:10px}
-
-/* generic helpers */
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-
-/* header and home */
-.hero h1{font-size:clamp(24px,5vw,34px)}
-.hero p{font-size:16px}
-.card{padding:18px;border-radius:var(--radius)}
-.card h2{font-size:19px}
-.card p{font-size:15px}
-.grid{gap:var(--gap)}
-
-/* player and speed */
-.player{border-radius:var(--radius)}
-.speed{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid var(--line);background:var(--card)}
-.speed-l{font-size:13px;color:var(--muted);margin-inline-end:4px}
-.speed-b{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 9px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;min-width:44px}
-.speed-b[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-
-/* lessons: airy rows, readable titles on small screens */
-@media(min-width:1024px){ .wrap:has(.player:not([hidden])) .thumb{flex:0 0 84px;width:84px;height:47px} }
-.lesson{border-radius:var(--radius);padding:12px}
-.lesson .ttl{font-size:16px;font-weight:700;line-height:1.5}
-.lesson .meta{gap:8px}
-.lesson .note-box textarea{min-height:96px;font-size:15px}
-.toolbar input{min-height:44px;font-size:16px}
-
-/* study page */
-.study-page .bar{padding-top:18px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-top:var(--gap)}
-.panel h2{font-size:18px;margin:0 0 6px}
-.panel-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.hint{color:var(--muted);font-size:14px;margin:10px 0 0}
-.t-state{color:var(--muted);margin:0;font-size:15px}
-.clock{font-size:clamp(44px,12vw,72px);font-weight:700;font-variant-numeric:tabular-nums;text-align:center;margin:10px 0 4px;letter-spacing:1px;color:var(--ink)}
-.t-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-.btn.big{min-width:140px;min-height:48px;font-size:17px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:var(--gap)}
-@media(min-width:720px){ .stats{grid-template-columns:repeat(4,1fr)} }
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px}
-.stat-l{font-size:13px;color:var(--muted)}
-.stat-v{font-size:20px;font-variant-numeric:tabular-nums}
-.stat-txt{font-size:16px}
-.stat-s{font-size:12px;color:var(--muted)}
-.seg{display:flex;gap:6px}
-.chart{display:flex;align-items:flex-end;gap:4px;height:190px;margin-top:14px;padding-top:4px;border-bottom:1px solid var(--line)}
-.chart-30{gap:2px}
-.bar-col{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-.cbar{width:100%;max-width:34px;background:var(--accent-soft);border:1px solid var(--accent);border-bottom:0;border-radius:6px 6px 0 0}
-.cbar.hit{background:var(--accent)}
-.bar-l{font-size:11px;color:var(--muted);height:22px;line-height:22px;white-space:nowrap;overflow:hidden}
-.chart-30 .bar-l{font-size:9px}
-.file-l{display:block;margin-top:14px;font-weight:700;font-size:15px}
-#b-file{margin-top:6px;font:inherit;font-size:14px;max-width:100%}
-.msg{min-height:1.5em;font-size:14px;color:var(--accent);margin:8px 0 0}
-
-/* motion and contrast preferences */
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+/* top bar: sticky on every page */
+.topbar{position:fixed;top:0;inset-inline:0;height:var(--topbar-h);z-index:45;background:color-mix(in srgb,var(--card) 92%,transparent);border-bottom:1px solid var(--line);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+.tb-in{max-width:1200px;height:100%;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:14px}
+.tb-brand{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:16px;color:var(--ink);min-height:44px}
+.tb-brand svg{width:28px;height:28px;color:var(--accent);flex:0 0 28px}
+.tb-nav{display:none;gap:4px;margin-inline-start:12px}
+.tb-nav a{padding:8px 14px;border-radius:999px;color:var(--muted);font-size:14.5px;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+.tb-nav a:hover{color:var(--ink);background:var(--card-2)}
+.tb-nav a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.tb-end{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
+.theme-btn{width:44px;height:44px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s var(--ease)}
+.theme-btn:hover{background:var(--card-2);border-color:var(--muted)}
+.theme-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn circle{fill:none}
+.theme-btn svg circle,.theme-btn svg path{vector-effect:non-scaling-stroke}
+@media(min-width:640px){
+  .tb-nav{display:flex}
+  .tb-in{padding:0 24px}
 }
 
-/* dark theme for the new pieces */
-html[data-theme=dark] .speed,html[data-theme=dark] .stat,html[data-theme=dark] .panel{background:var(--card)}
-html[data-theme=dark] .cbar{background:#16435a;border-color:#5cc8f0}
-html[data-theme=dark] .cbar.hit{background:#5cc8f0}
-html[data-theme=dark] .speed-b{background:#122133;color:var(--ink)}
-html[data-theme=dark] .speed-b[aria-pressed="true"]{background:#5cc8f0;color:#04231e}
-html[data-theme=dark] .msg{color:#7fd6ff}
+/* phone bottom nav */
+.bnav{position:fixed;inset-inline:0;bottom:0;z-index:46;display:grid;grid-template-columns:1fr 1fr;background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:14px;color:var(--muted);font-size:12px;font-weight:700}
+.bnav a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bnav a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+@media(min-width:640px){ .bnav{display:none} }
+
+/* study bar (lesson pages): today total and break button, sits above the phone nav */
+.stb{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:44;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px;padding:8px 10px 8px 14px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow-lg);font-size:13.5px;color:var(--ink)}
+.stb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stb .btn{min-height:36px;padding:4px 12px;font-size:13px;white-space:nowrap}
+body.has-stb .wrap{padding-bottom:150px}
+body.has-stb .brk{bottom:140px}
+.stb-p{position:fixed;left:50%;transform:translateX(-50%);bottom:136px;z-index:47;width:min(340px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:16px;text-align:center}
+.stb-p[hidden],.stb-p [hidden]{display:none!important}
+.stb-p .tp-n{font-size:22px;font-weight:700;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.stb-p .tp-c,.stb-p .tp-a{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+@media(min-width:640px){
+  .stb{bottom:16px;left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100vw - 32px))}
+  body.has-stb .wrap{padding-bottom:96px}
+  body.has-stb .brk{bottom:88px}
+  .stb-p{bottom:84px}
+}
+
+/* break reminder card */
+.brk{position:fixed;left:50%;transform:translateX(-50%);bottom:140px;z-index:43;max-width:min(520px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.brk .brk-t{flex:1 1 200px}
+.brk .brk-b{display:flex;gap:8px}
+@media(min-width:640px){ .brk{bottom:16px} }
+
+/* study dashboard: goal ring on the first stat */
+.stat.ring{position:relative;padding-inline-end:64px}
+.stat.ring::after{
+  content:"";position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);
+  width:40px;height:40px;border-radius:50%;
+  background:conic-gradient(var(--accent) var(--p,0%),var(--line) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent 68%,#000 70%);
+          mask:radial-gradient(farthest-side,transparent 68%,#000 70%);
+  transition:background .5s var(--ease)
+}
+.stat.ring .stat-v{font-variant-numeric:tabular-nums}
+
+
+/* reduced-motion and small details */
+.card,.lesson,.btn,.chip{will-change:auto}
+.bar-l,.stat-l,.hint{text-wrap:pretty}
