@@ -269,10 +269,14 @@ html[data-theme=dark] .vt .vt-b.primary{color:#04121c}
   .wrap:has(>.player:not([hidden]))>.player .player-bar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .wrap:has(>.player:not([hidden]))>.player .player-bar a{white-space:nowrap;flex:0 0 auto}
 }
-/* phone held sideways: keep the video fully on screen */
+/* phone held sideways: keep the video fully on screen, above the timer pill; the bottom tab bar is hidden there */
 @media(max-width:1023px) and (orientation:landscape) and (max-height:520px){
+  .tabbar{display:none}
+  body,body.has-stb,body.has-vt{padding-bottom:76px}
+  .vt{bottom:calc(8px + env(safe-area-inset-bottom))}
+  .vt-p{bottom:calc(66px + env(safe-area-inset-bottom))}
   .wrap:has(>.player:not([hidden]))>.player{top:calc(var(--top-h) + 4px);
-    max-height:calc(100vh - var(--top-h) - 8px);max-height:calc(100dvh - var(--top-h) - 8px)}
+    max-height:calc(100vh - var(--top-h) - 76px);max-height:calc(100dvh - var(--top-h) - 76px)}
   .wrap:has(>.player:not([hidden]))>.player .frame{
-    width:min(100%,calc((100vh - var(--top-h) - 70px)*1.7778));margin:0 auto}
+    width:min(100%,calc((100vh - var(--top-h) - 76px - 44px)*1.7778));margin:0 auto}
 }
