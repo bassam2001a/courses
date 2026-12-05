@@ -74,6 +74,8 @@
   }
   window.AplusRate=applyRate;
   window.AplusIsPlaying=function(){ try{ if(ytp&&ytReady&&ytp.getPlayerState&&ytp.getPlayerState()===1) return true; }catch(e){} var m=document.getElementById('mv'); return !!(m&&!m.hidden&&!m.paused&&!m.ended); };
+  /* v84: the study session (assets/vtimer.js) stops the lesson when a study phase ends */
+  window.addEventListener('aplus-timer-pause',function(){ try{ if(ytp&&ytReady&&ytp.pauseVideo) ytp.pauseVideo(); }catch(e){} });
   function byId(id){ for(var i=0;i<data.length;i++) if(data[i].id===id) return data[i]; return null; }
   function savePos(){
     if(window.AplusMedia&&AplusMedia.active()) return;

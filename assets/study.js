@@ -1,5 +1,8 @@
-/* v83 — study page: session timer (set study duration -> break), sounds at the end of
-   each phase, goal ring, week bars, export / restore. */
+/* v84 — study page: session timer (set study duration -> break), sounds at the end of
+   each phase, goal ring, week bars, export / restore.
+   The same session can be driven from a course page by assets/vtimer.js (starts with the
+   lesson video); a session started that way is already counted by the lesson player, so
+   this page must not add its minutes to the study log a second time. */
 (function(){
   var S=window.StudyLog; if(!S) return;
   var LK='aplus-timer-v1';   /* old count-up timer, migrated once */
@@ -13,7 +16,7 @@
       dStudy=$('d-study'), dBreak=$('d-break');
 
   /* ---------- state ---------- */
-  var P={phase:'study', mode:'idle', endsAt:0, left:50*60, study:50, brk:17, sound:true, auto:false};
+  var P={phase:'study', mode:'idle', endsAt:0, left:50*60, study:50, brk:17, sound:true, auto:false, src:'manual'};
   var tick=null, note='', noteUntil=0, lastTitle='';
 
   function clampM(v,a,b,def){ v=parseInt(v,10); if(!v||v<a) v=def; if(v>b) v=b; return v; }
@@ -30,6 +33,7 @@
         if(+o.left>=0) P.left=+o.left;
         if(typeof o.sound==='boolean') P.sound=o.sound;
         if(typeof o.auto==='boolean') P.auto=o.auto;
+        if(o.src==='video'||o.src==='manual') P.src=o.src;
       }
     }catch(e){}
     P.study=clampM(P.study,5,240,50);
@@ -124,7 +128,7 @@
     if(modeEl){ modeEl.textContent=isBreak?'بريك':'مذاكرة'; modeEl.className='pm-mode'+(isBreak?' brk':''); }
     if(tState){
       if(note&&Date.now()<noteUntil) tState.textContent=note;
-      else if(P.mode==='run') tState.textContent = isBreak?'البريك شغال':'مذاكرة شغالة';
+      else if(P.mode==='run') tState.textContent = isBreak?'البريك شغال':(P.src==='video'?'مذاكرة شغالة · مربوطة بالفيديو':'مذاكرة شغالة');
       else if(P.mode==='pause') tState.textContent='واقف مؤقت · فاضل '+clock(left);
       else tState.textContent='جاهز: '+durText(P.study)+' مذاكرة وبعدها بريك '+durText(P.brk);
     }
@@ -159,7 +163,7 @@
     saveP(); paint(); ensureTick();
   }
   function start(){
-    unlock();
+    unlock(); P.src='manual';
     if(P.mode==='pause'){ P.endsAt=Date.now()+P.left*1000; P.mode='run'; saveP(); paint(); ensureTick(); return; }
     if(P.mode==='run') return;
     note=''; startPhase(P.phase==='break'?'break':'study');
@@ -171,8 +175,7 @@
   function finish(){
     if(P.phase==='study'){
       var sec=lenSec();
-      S.add(sec); S.addSession({end:Date.now(), sec:Math.round(sec)});
-      render();
+      if(P.src!=='video'){ S.add(sec); S.addSession({end:Date.now(), sec:Math.round(sec)}); render(); }
       P.phase='break'; P.left=P.brk*60; P.endsAt=Date.now()+P.left*1000; P.mode='run';
       saveP(); ringSound('study');
       flash('خلصت '+durText(mins(sec))+' مذاكرة. خد بريك '+durText(P.brk)+'.',60000);
@@ -188,7 +191,7 @@
     if(P.mode==='idle') return;
     var ph=P.phase, sec=Math.round(elapsedSec());
     if(ph==='study'&&sec>=60){
-      S.add(sec); S.addSession({end:Date.now(), sec:sec}); render();
+      if(P.src!=='video'){ S.add(sec); S.addSession({end:Date.now(), sec:sec}); render(); }
       flash('اتحفظت '+durText(mins(sec))+' مذاكرة.',20000);
     }else if(ph==='study'){
       flash('مفيش وقت كفاية يتحفظ.',8000);
@@ -231,7 +234,7 @@
     if(Date.now()<P.endsAt){ ensureTick(); return; }
     if(P.phase==='study'){
       var sec=lenSec();
-      S.add(sec); S.addSession({end:P.endsAt, sec:Math.round(sec)});
+      if(P.src!=='video'){ S.add(sec); S.addSession({end:P.endsAt, sec:Math.round(sec)}); }
       var bEnd=P.endsAt+P.brk*60000;
       if(Date.now()>=bEnd){
         P.phase='study'; P.left=P.study*60; P.mode='idle';
@@ -253,7 +256,7 @@
   function exportAll(){
     var log=S.raw(), site={};
     SITE_KEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if(v!=null) site[k]=v; }catch(e){} });
-    var data={app:'courses', version:'v83', exportedAt:new Date().toISOString(),
+    var data={app:'courses', version:'v84', exportedAt:new Date().toISOString(),
       study:{goal:S.goal(), days:log.days||{}, sessions:log.sessions||[]}, site:site};
     var name='study-backup-'+S.dayKey()+'.json';
     var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
