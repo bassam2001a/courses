@@ -1,4 +1,4 @@
-/* v82 — study page: session timer (set study duration -> break), sounds at the end of
+/* v83 — study page: session timer (set study duration -> break), sounds at the end of
    each phase, goal ring, week bars, export / restore. */
 (function(){
   var S=window.StudyLog; if(!S) return;
@@ -13,7 +13,7 @@
       dStudy=$('d-study'), dBreak=$('d-break');
 
   /* ---------- state ---------- */
-  var P={phase:'study', mode:'idle', endsAt:0, left:50*60, study:50, brk:10, sound:true, auto:false};
+  var P={phase:'study', mode:'idle', endsAt:0, left:50*60, study:50, brk:17, sound:true, auto:false};
   var tick=null, note='', noteUntil=0, lastTitle='';
 
   function clampM(v,a,b,def){ v=parseInt(v,10); if(!v||v<a) v=def; if(v>b) v=b; return v; }
@@ -204,6 +204,9 @@
     saveP(); stopTick(); flash('',1); paint();
   }
 
+  /* break = one third of study (editable afterwards) */
+  function autoBrk(){ if(P.mode==='idle') P.brk=clampM(Math.round(P.study/3),1,60,10); }
+
   /* ---------- wiring ---------- */
   if($('t-start')) $('t-start').onclick=start;
   if($('t-pause')) $('t-pause').onclick=pause;
@@ -212,11 +215,11 @@
   if($('pm-test')) $('pm-test').onclick=function(){ ringSound(P.phase==='break'?'break':'study',true); flash('ده صوت نهاية المذاكرة/البريك.',6000); paint(); };
   if($('pm-sound')) $('pm-sound').onclick=function(){ P.sound=!P.sound; if(P.sound) unlock(); saveP(); paint(); };
   if($('pm-auto')) $('pm-auto').onclick=function(){ P.auto=!P.auto; saveP(); paint(); };
-  if(dStudy) dStudy.onchange=function(){ P.study=clampM(dStudy.value,5,240,50); if(P.mode==='idle') P.left=P.study*60; saveP(); paint(); };
+  if(dStudy) dStudy.onchange=function(){ P.study=clampM(dStudy.value,5,240,50); autoBrk(); if(P.mode==='idle') P.left=P.study*60; saveP(); paint(); };
   if(dBreak) dBreak.onchange=function(){ P.brk=clampM(dBreak.value,1,60,10); saveP(); paint(); };
   var chips=document.querySelectorAll('#pm-presets .chip');
   for(var ci=0;ci<chips.length;ci++){
-    chips[ci].onclick=function(){ P.study=clampM(this.getAttribute('data-min'),5,240,50); if(P.mode==='idle') P.left=P.study*60; saveP(); paint(); };
+    chips[ci].onclick=function(){ P.study=clampM(this.getAttribute('data-min'),5,240,50); autoBrk(); if(P.mode==='idle') P.left=P.study*60; saveP(); paint(); };
   }
   if(goalIn) goalIn.onchange=function(){ var v=Math.max(10,Math.min(720,parseInt(goalIn.value,10)||120)); S.setGoal(v); goalIn.value=v; render(); st('الهدف اليومي بقى '+v+' دقيقة.'); };
   document.addEventListener('visibilitychange',function(){ if(!document.hidden){ loop(); paint(); } });
@@ -250,7 +253,7 @@
   function exportAll(){
     var log=S.raw(), site={};
     SITE_KEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if(v!=null) site[k]=v; }catch(e){} });
-    var data={app:'courses', version:'v82', exportedAt:new Date().toISOString(),
+    var data={app:'courses', version:'v83', exportedAt:new Date().toISOString(),
       study:{goal:S.goal(), days:log.days||{}, sessions:log.sessions||[]}, site:site};
     var name='study-backup-'+S.dayKey()+'.json';
     var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
