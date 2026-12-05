@@ -8,10 +8,10 @@
 <title>وقت المذاكرة — مكتبة كورساتي</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script src="assets/theme.js?v=81"></script>
+<script src="assets/theme.js?v=82"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6bb5'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css?v=81">
-<link rel="stylesheet" href="assets/v81.css?v=81">
+<link rel="stylesheet" href="assets/styles.css?v=82">
+<link rel="stylesheet" href="assets/v81.css?v=82">
 </head>
 <body>
 <div class="wrap">
@@ -41,15 +41,36 @@
   </section>
 
   <section class="card timer-card">
-    <span class="timer-sub" id="timer-state">العدّاد واقف</span>
-    <div class="timer-num" id="timer">00:00</div>
+    <span class="pm-mode" id="pm-mode">مذاكرة</span>
+    <div class="timer-num" id="timer">50:00</div>
+    <div class="pm-bar" id="pm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="تقدم الجلسة"><i id="pm-fill"></i></div>
+    <span class="timer-sub" id="timer-state">جاهز: 50 دقيقة مذاكرة وبعدها بريك 10 دقايق</span>
     <div class="timer-acts">
       <button class="btn primary" id="t-start" type="button">ابدأ</button>
       <button class="btn" id="t-pause" type="button">إيقاف مؤقت</button>
-      <button class="btn" id="t-save" type="button">حفظ الجلسة</button>
+      <button class="btn" id="t-end" type="button">إنهاء وحفظ</button>
       <button class="btn" id="t-reset" type="button">تصفير</button>
     </div>
-    <p class="hint">لو قفلت الصفحة والعدّاد شغال، بيكمل من نفسه لما ترجع. «حفظ الجلسة» بيضيف الوقت لإجمالي النهارده.</p>
+    <div class="pm-set">
+      <label for="d-study">مدة المذاكرة</label>
+      <input id="d-study" type="number" min="5" max="240" step="5" inputmode="numeric" value="50" aria-label="مدة المذاكرة بالدقايق">
+      <span>دقيقة</span>
+      <label for="d-break">والبريك</label>
+      <input id="d-break" type="number" min="1" max="60" step="1" inputmode="numeric" value="10" aria-label="مدة البريك بالدقايق">
+      <span>دقيقة</span>
+    </div>
+    <div class="pm-presets" id="pm-presets" aria-label="مدد جاهزة">
+      <button class="chip" type="button" data-min="25">25</button>
+      <button class="chip" type="button" data-min="45">45</button>
+      <button class="chip" type="button" data-min="50">50</button>
+      <button class="chip" type="button" data-min="90">90</button>
+    </div>
+    <div class="pm-opts">
+      <button class="chip" id="pm-sound" type="button" aria-pressed="true">الصوت شغال</button>
+      <button class="btn" id="pm-test" type="button">جرّب الصوت</button>
+      <button class="chip" id="pm-auto" type="button" aria-pressed="false">جلسة جديدة تلقائي بعد البريك</button>
+    </div>
+    <p class="pm-note">بيدّي صوت لما وقت المذاكرة يخلص ولما البريك يخلص، وبيهزّ الموبايل لو بيدعم. سيب الصفحة مفتوحة عشان تسمعه في وقته.</p>
   </section>
 
   <section class="card week-card">
@@ -70,9 +91,9 @@
 
   <footer>الوقت بيتحسب على الجهاز ده بس. مفيش حسابات ولا سيرفر.</footer>
 </div>
-<script src="assets/motiv.js?v=81"></script>
-<script src="assets/ui.js?v=81"></script>
-<script src="assets/study.js?v=81"></script>
+<script src="assets/motiv.js?v=82"></script>
+<script src="assets/ui.js?v=82"></script>
+<script src="assets/study.js?v=82"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
 </body>
 </html>
