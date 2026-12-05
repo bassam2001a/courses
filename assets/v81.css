@@ -180,6 +180,7 @@ html[data-theme=dark] .sp[aria-pressed=true]{color:#04121c}
 .pm-bar.brk i{background:var(--warn)}
 .pm-set{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;font-size:13.5px;color:var(--muted)}
 .pm-set label{font-weight:700}
+.pm-field{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .pm-set input{width:66px;padding:7px 8px;border:1px solid var(--line);border-radius:10px;font:inherit;
   font-size:14.5px;font-weight:700;text-align:center;background:var(--card);color:var(--ink);
   font-variant-numeric:tabular-nums;direction:ltr}
