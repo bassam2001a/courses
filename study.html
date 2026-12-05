@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b6bb5">
+<title>وقت المذاكرة — مكتبة كورساتي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="assets/theme.js?v=81"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6bb5'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css?v=81">
+<link rel="stylesheet" href="assets/v81.css?v=81">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="back" href="index.html">→ الرئيسية</a>
+    <h1>وقت المذاكرة</h1>
+    <p class="sub">عدّاد لوقت مذاكرتك، هدف يومي، ومتابعة آخر أسبوع — وكله بيتحفظ على جهازك.</p>
+  </header>
+
+  <section class="card study-hero">
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="rg-bg" cx="60" cy="60" r="52"></circle>
+        <circle class="rg-fg" id="ring" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+      </svg>
+      <div class="ring-c">
+        <span class="rc-v" id="rc-v">0%</span>
+        <span class="rc-l" id="rc-l">من الهدف</span>
+      </div>
+    </div>
+    <div class="study-goal">
+      <label for="goal">هدف النهارده</label>
+      <input id="goal" type="number" min="10" max="720" step="5" inputmode="numeric" value="120" aria-label="هدف النهارده بالدقايق">
+      <span>دقيقة</span>
+    </div>
+    <p class="hint" id="today-line"></p>
+  </section>
+
+  <section class="card timer-card">
+    <span class="timer-sub" id="timer-state">العدّاد واقف</span>
+    <div class="timer-num" id="timer">00:00</div>
+    <div class="timer-acts">
+      <button class="btn primary" id="t-start" type="button">ابدأ</button>
+      <button class="btn" id="t-pause" type="button">إيقاف مؤقت</button>
+      <button class="btn" id="t-save" type="button">حفظ الجلسة</button>
+      <button class="btn" id="t-reset" type="button">تصفير</button>
+    </div>
+    <p class="hint">لو قفلت الصفحة والعدّاد شغال، بيكمل من نفسه لما ترجع. «حفظ الجلسة» بيضيف الوقت لإجمالي النهارده.</p>
+  </section>
+
+  <section class="card week-card">
+    <h2>آخر 7 أيام</h2>
+    <div class="wk" id="wk"></div>
+  </section>
+
+  <section class="card data-card">
+    <h2>نسخة احتياطية</h2>
+    <p class="data-hint">«تصدير» بينزّل ملف فيه وقت مذاكرتك وهدفك والتقدم والملاحظات. «استرجاع» بيرجّع الملف على أي جهاز.</p>
+    <div class="data-acts">
+      <button class="btn primary" id="exp" type="button">تصدير نسخة</button>
+      <button class="btn" id="imp-btn" type="button">استرجاع من ملف</button>
+      <input id="imp" type="file" accept="application/json,.json" hidden>
+    </div>
+    <div class="data-st" id="st" role="status"></div>
+  </section>
+
+  <footer>الوقت بيتحسب على الجهاز ده بس. مفيش حسابات ولا سيرفر.</footer>
+</div>
+<script src="assets/motiv.js?v=81"></script>
+<script src="assets/ui.js?v=81"></script>
+<script src="assets/study.js?v=81"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+</body>
+</html>

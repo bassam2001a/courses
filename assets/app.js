@@ -41,6 +41,38 @@
   function setFlash(msg){ flash=msg; if(flashEl){ flashEl.textContent=msg; flashEl.hidden=!msg; } }
 
   var ytp=null, ytReady=false, curLesson=null, pending=null, tick=null, apiLoading=false;
+  /* ---- v81: video speed (0.75x .. 2x), remembered per device ---- */
+  var RATE_K='aplus-rate-v1', RATES=[0.75,1,1.25,1.5,1.75,2], rate=1;
+  try{ var rv=+localStorage.getItem(RATE_K); if(rv>=0.5&&rv<=2) rate=rv; }catch(e){}
+  function paintSpeed(){
+    var row=document.getElementById('speed'); if(!row) return;
+    Array.prototype.forEach.call(row.querySelectorAll('.sp'),function(b){ b.setAttribute('aria-pressed', String(+b.getAttribute('data-r')===rate)); });
+  }
+  function applyRate(r,persist){
+    rate=r;
+    var v=document.getElementById('mv'); if(v&&!v.hidden){ try{ v.playbackRate=r; }catch(e){} }
+    try{ if(ytp&&ytReady&&ytp.setPlaybackRate) ytp.setPlaybackRate(r); }catch(e){}
+    if(persist!==false){ try{ localStorage.setItem(RATE_K,String(r)); }catch(e){} }
+    paintSpeed();
+  }
+  function buildSpeed(){
+    var pl=document.getElementById('player'); if(!pl||document.getElementById('speed')) return;
+    var row=document.createElement('div'); row.className='speed'; row.id='speed';
+    row.setAttribute('role','group'); row.setAttribute('aria-label','سرعة الفيديو');
+    var l=document.createElement('span'); l.className='speed-l'; l.textContent='السرعة'; row.appendChild(l);
+    RATES.forEach(function(r){
+      var b=document.createElement('button'); b.type='button'; b.className='sp'; b.setAttribute('data-r',String(r));
+      b.textContent=r+'×'; b.setAttribute('aria-label','سرعة '+r);
+      b.addEventListener('click',function(){ applyRate(r); });
+      row.appendChild(b);
+    });
+    var bar=pl.querySelector('.player-bar');
+    if(bar&&bar.parentNode===pl) bar.insertAdjacentElement('afterend',row); else pl.appendChild(row);
+    var mv0=document.getElementById('mv');
+    if(mv0){ mv0.addEventListener('loadedmetadata',function(){ try{ mv0.playbackRate=rate; }catch(e){} }); mv0.addEventListener('play',function(){ try{ mv0.playbackRate=rate; }catch(e){} }); }
+    paintSpeed();
+  }
+  window.AplusRate=applyRate;
   window.AplusIsPlaying=function(){ try{ if(ytp&&ytReady&&ytp.getPlayerState&&ytp.getPlayerState()===1) return true; }catch(e){} var m=document.getElementById('mv'); return !!(m&&!m.hidden&&!m.paused&&!m.ended); };
   function byId(id){ for(var i=0;i<data.length;i++) if(data[i].id===id) return data[i]; return null; }
   function savePos(){
@@ -51,7 +83,7 @@
     resume.pos[curLesson.id]=Math.floor(t); setLast(curLesson.id); resume.ts=Date.now(); saveR();
   }
   function onState(ev){
-    if(ev.data===1){ if(!tick) tick=setInterval(function(){ savePos(); paintResume(); },4000); }
+    if(ev.data===1){ if(!tick) tick=setInterval(function(){ savePos(); paintResume(); },4000); applyRate(rate,false); }
     else { if(tick){ clearInterval(tick); tick=null; } if(ev.data===2) { savePos(); paintResume(); } }
     if(ev.data===0 && curLesson){
       resume.pos[curLesson.id]=0; var i=data.indexOf(curLesson); setLast((data[i+1]||curLesson).id); saveR(); paintResume(); render();
@@ -147,7 +179,7 @@
       box.innerHTML=html;
       bindRes();
       if(pass){
-        setFlash(window.Motiv?Motiv.quiz(score):'نجحت بـ'+score+'% ✓');
+        setFlash(window.Motiv?Motiv.quiz(score):'نجحت بـ'+score+'%');
         render();
         if(!inPlayer){ var again=list.querySelector('[data-id="'+l.id+'"] .quiz'); if(again){ again.hidden=false; } }
       }
@@ -183,7 +215,7 @@
     var vf=(winStart>0&&!term&&filter==='all')?winStart:0, prevDone=false;
     data.forEach(function(l, i){
       if(i<vf) return;
-      if(vf>0&&!prevDone){ prevDone=true; var pr=document.createElement('li'); pr.className='prevrow'; pr.innerHTML='<button type="button" class="btn">⬆ الدروس السابقة ('+Math.min(5,vf)+')</button>'; pr.querySelector('button').addEventListener('click',function(){ winStart=Math.max(0,winStart-5); render(); }); list.appendChild(pr); }
+      if(vf>0&&!prevDone){ prevDone=true; var pr=document.createElement('li'); pr.className='prevrow'; pr.innerHTML='<button type="button" class="btn">الدروس السابقة ('+Math.min(5,vf)+')</button>'; pr.querySelector('button').addEventListener('click',function(){ winStart=Math.max(0,winStart-5); render(); }); list.appendChild(pr); }
       if(filter==='done' && !progress[l.id]) return;
       if(filter==='todo' && progress[l.id]) return;
       if(term && l.title.toLowerCase().indexOf(term)===-1) return;
@@ -208,9 +240,9 @@
               '<button class="note-btn'+(hasNote?' has':'')+'" type="button">ملاحظة</button>'+
               ((window.AplusMedia&&AplusMedia.hasPdf(l))?'<button class="pdf-btn" type="button">PDF</button>':'')+
               '<button type="button" class="ob ob-v" data-k="v"></button>'+((window.AplusMedia&&AplusMedia.hasPdf(l))?'<span class="ob ob-p" data-k="p"></span>':'')+
-              (qz?'<button class="quiz-btn'+(qp?' pass':'')+'" type="button">'+(qp?'اختبار ✓':'اختبار')+'</button>':'')+
+              (qz?'<button class="quiz-btn'+(qp?' pass':'')+'" type="button">'+(qp?'اختبار · ناجح':'اختبار')+'</button>':'')+
             '</div>'+
-            (gatedBy(l)?'<div class="lock">🔒 اتفرج على الدرس اللي قبله وحل اختباره الأول.</div>':'')+''+
+            (gatedBy(l)?'<div class="lock">اتفرج على الدرس اللي قبله وحل اختباره الأول.</div>':'')+''+
           '</div>'+
         '</div>'+
         '<div class="note-box" hidden><textarea placeholder="اكتب ملاحظاتك على الدرس ده…">'+esc(notes[l.id]||'')+'</textarea></div>';
@@ -251,11 +283,11 @@
         var n=String(l.n), v=li.querySelector('.ob-v'), p=li.querySelector('.ob-p');
         if(v){
           if(!m.hv[n]){ v.className='ob ob-v yt'; v.textContent='يوتيوب فقط (مفيش أوفلاين)'; v.disabled=true; }
-          else if(m.v[n]){ v.className='ob ob-v on act'; v.textContent='محفوظ أوفلاين ✓ (مسح)'; }
-          else { v.className='ob ob-v off act'; v.textContent='⬇ حفظ أوفلاين'; }
+          else if(m.v[n]){ v.className='ob ob-v on act'; v.textContent='محفوظ أوفلاين (مسح)'; }
+          else { v.className='ob ob-v off act'; v.textContent='حفظ أوفلاين'; }
         }
         if(p){
-          if(m.p[n]){ p.className='ob ob-p on'; p.textContent='الملخص: محفوظ ✓'; }
+          if(m.p[n]){ p.className='ob ob-p on'; p.textContent='الملخص: محفوظ'; }
           else { p.className='ob ob-p off'; p.textContent='الملخص: مش محفوظ'; }
         }
       });
@@ -283,7 +315,7 @@
   if(cont) cont.addEventListener('click', function(){
     var l=getLast()&&byId(getLast());
     if(!l){ for(var i=0;i<data.length;i++){ if(!progress[data[i].id]){ l=data[i]; break; } } }
-    if(!l){ alert('خلصت كل الدروس المتاحة 👏'); return; }
+    if(!l){ alert('خلصت كل الدروس المتاحة'); return; }
     play(l);
   });
   var exp=document.getElementById('export');
@@ -294,5 +326,5 @@
     var blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ملاحظات-كورس-'+COURSE.file+'.txt'; a.click();
   });
-  paintProgress(); paintResume(); render();
+  buildSpeed(); paintProgress(); paintResume(); render();
 })();

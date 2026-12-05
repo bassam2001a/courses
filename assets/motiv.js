@@ -27,16 +27,16 @@
     'كمّل يا باشمهندس. إنت أقرب مما بتحس.'
   ];
   var QUIZ=[
-    'عدّيت الاختبار بـ {%}. الدرس ده بقى بتاعك ✓',
-    '{%} يا هندسة. شغل نضيف ✓',
+    'عدّيت الاختبار بـ {%}. الدرس ده بقى بتاعك',
+    '{%} يا هندسة. شغل نضيف',
     'نجحت بـ {%}. كمّل على نفس المنوال.',
-    '{%} وده بجد. الدرس اتثبت ✓',
+    '{%} وده بجد. الدرس اتثبت',
     'عدّيت بـ {%} يا باشمهندس بسام. خد نفس وكمّل.',
-    '{%}. إنت فاهم الدرس ده ✓',
-    'تمام، {%}. الدرس اتحسب ✓',
+    '{%}. إنت فاهم الدرس ده',
+    'تمام، {%}. الدرس اتحسب',
     'نجحت بـ {%}. الدرس اللي بعده في انتظارك.',
-    '{%}. مذاكرتك باينة يا هندسة ✓',
-    'عدّيت بـ {%}. كده الدرس خلص ✓'
+    '{%}. مذاكرتك باينة يا هندسة',
+    'عدّيت بـ {%}. كده الدرس خلص'
   ];
   var MILE={
     0:['لسه بدري يا هندسة. درس واحد النهارده وتبقى بدأت.','أول خطوة هي افتح أي درس.','مفيش بداية متأخرة. ابدأ بدرس.','كل اللي خلّص الكورس بدأ بدرس واحد.'],
@@ -74,7 +74,7 @@
   function milestone(p){ var k=0; [10,25,50,75,100].forEach(function(m){ if(p>=m) k=m; }); if(!(k in memo)) memo[k]=rnd(MILE[k],'m'+k); return memo[k]; }
   window.Motiv={
     daily:function(){ return rnd(DAILY,'d'); },
-    quiz:function(sc){ return (sc>=100&&Math.random()<.5)?'100%. مفيش غلطة ✓':QUIZ[Math.floor(Math.random()*QUIZ.length)].replace('{%}',sc+'%'); },
+    quiz:function(sc){ return (sc>=100&&Math.random()<.5)?'100%. مفيش غلطة':QUIZ[Math.floor(Math.random()*QUIZ.length)].replace('{%}',sc+'%'); },
     mark:mark, streak:streakText, milestone:milestone
   };
   if(!/(^|\/)(index\.html)?$/.test(location.pathname)) mark();
@@ -101,7 +101,7 @@
     bnode.querySelector('.brk-t').textContent='بقالك 45 دقيقة بتذاكر'+nm+'. خد استراحة 5 دقايق. ذاكرت النهارده '+fmt(sget())+'.';
     bnode.addEventListener('click',function(e){ var a=e.target.getAttribute&&e.target.getAttribute('data-a'); if(!a) return;
       if(a==='ok') bs.acc=0; else bs.acc=Math.max(0,LIMIT-SNOOZE);
-      bs.pend=false; bsave(); bnode.remove(); bnode=null; document.title=document.title.replace(/^⏰ /,''); });
+      bs.pend=false; bsave(); bnode.remove(); bnode=null; document.title=document.title.replace(/^بريك · /,''); });
     document.body.appendChild(bnode);
   }
   function btick(){
@@ -109,7 +109,7 @@
     if(pl){ bs.acc+=5; bs.last=now; sadd(5); }
     var onBreak=!!(tend&&!tdone);
     if(onBreak){ if(bnode){ bnode.remove(); bnode=null; } }
-    else if(bs.acc>=LIMIT&&!bnode){ if(fs()){ if(!bs.pend){ bs.pend=true; document.title='⏰ '+document.title.replace(/^⏰ /,''); } } else bshow(); }
+    else if(bs.acc>=LIMIT&&!bnode){ if(fs()){ if(!bs.pend){ bs.pend=true; document.title='بريك · '+document.title.replace(/^بريك · /,''); } } else bshow(); }
     else if(bs.pend&&!fs()&&!bnode) bshow();
     bsave();
   }
@@ -122,14 +122,14 @@
   function mmss(ms){ var t=Math.max(0,Math.ceil(ms/1000)), m=Math.floor(t/60), x=t%60; return (m<10?'0':'')+m+':'+(x<10?'0':'')+x; }
   function stbPaint(){
     if(!stb) return;
-    var t=sget(); stb.querySelector('.stb-t').textContent=t>=60?'ذاكرت النهارده '+fmt(t):'لسه ما ذاكرتش النهارده';
-    var bt=stb.querySelector('.stb-b'); bt.textContent=tend&&!tdone?'☕ '+mmss(tend-Date.now()):'☕ بريك';
+    var t=sget(); stb.querySelector('.stb-t').textContent=t>=60?('النهارده '+fmt(t)):'النهارده 0 د'; stb.setAttribute('title',t>=60?('ذاكرت النهارده '+fmt(t)):'لسه ما ذاكرتش النهارده');
+    var bt=stb.querySelector('.stb-b'); bt.textContent=tend&&!tdone?mmss(tend-Date.now()):'بريك';
   }
-  function tstop(){ tend=0; tdone=false; try{ localStorage.removeItem(TK); }catch(e){} document.title=document.title.replace(/^⏰ /,''); stbPaint(); }
+  function tstop(){ tend=0; tdone=false; try{ localStorage.removeItem(TK); }catch(e){} document.title=document.title.replace(/^بريك · /,''); stbPaint(); }
   function tpaint(){
     if(!tpan) return;
     var run=tend&&!tdone;
-    tpan.querySelector('.tp-n').textContent=tdone?'خلص البريك. يلا نكمل 💪':(run?mmss(tend-Date.now()):'خد بريك كام دقيقة؟');
+    tpan.querySelector('.tp-n').textContent=tdone?'خلص البريك. يلا نكمل':(run?mmss(tend-Date.now()):'خد بريك كام دقيقة؟');
     tpan.querySelector('.tp-c').hidden=!!(run||tdone);
     tpan.querySelector('[data-a=stop]').hidden=!run;
     tpan.querySelector('[data-a=ok]').hidden=!tdone;
@@ -140,13 +140,13 @@
     if(tend&&!tdone&&Date.now()>=tend){ tdone=true; bload(); bs.acc=0; bs.pend=false; bsave();
       try{ if(navigator.vibrate) navigator.vibrate([300,150,300]); }catch(e){}
       try{ var A=window.AudioContext||window.webkitAudioContext, c=new A(), o=c.createOscillator(), g=c.createGain(); o.connect(g); g.connect(c.destination); g.gain.value=.15; o.frequency.value=880; o.start(); setTimeout(function(){ o.stop(); c.close(); },500); }catch(e){}
-      document.title='⏰ '+document.title.replace(/^⏰ /,''); if(tpan) tpan.hidden=false; }
+      document.title='بريك · '+document.title.replace(/^بريك · /,''); if(tpan) tpan.hidden=false; }
     stbPaint(); tpaint();
   }
   function stbInit(){
     if(stb||!document.body||!/(aplus|network|english)\.html/.test(location.pathname)) return;
     stb=document.createElement('div'); stb.className='stb';
-    stb.innerHTML='<span class="stb-t"></span><button type="button" class="btn stb-b">☕ بريك</button>';
+    stb.innerHTML='<span class="stb-t"></span><button type="button" class="btn stb-b">بريك</button>';
     tpan=document.createElement('div'); tpan.className='stb-p'; tpan.hidden=true; tpan.setAttribute('role','dialog');
     tpan.innerHTML='<div class="tp-n"></div><div class="tp-c"><button type="button" class="btn" data-m="5">5 دقايق</button><button type="button" class="btn" data-m="10">10 دقايق</button><button type="button" class="btn" data-m="15">15 دقيقة</button></div><div class="tp-a"><button type="button" class="btn" data-a="stop">إلغاء البريك</button><button type="button" class="btn primary" data-a="ok">تمام</button><button type="button" class="btn" data-a="close">إغلاق</button></div>';
     document.body.appendChild(tpan); document.body.appendChild(stb); document.body.classList.add('has-stb');

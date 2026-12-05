@@ -68,7 +68,7 @@
     return token().then(function(t){
       return api('/rest/v1/user_data?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},keepalive:keep,
         body:JSON.stringify({user_id:sess.uid,progress:state.progress,notes:state.notes,quiz:state.quiz,resume:state.resume,updated_at:new Date().toISOString()})},t);
-    }).then(function(rows){ meta.dirty=false; meta.at=rows&&rows[0]&&rows[0].updated_at||meta.at; saveMeta(); status('تم الحفظ على حسابك ✓'); });
+    }).then(function(rows){ meta.dirty=false; meta.at=rows&&rows[0]&&rows[0].updated_at||meta.at; saveMeta(); status('تم الحفظ على حسابك'); });
   }
   function status(s){ var e=$('acc-status'); if(e) e.textContent=s||''; }
   function applyLocal(st){ wr('progress',st.progress); wr('notes',st.notes); wr('quiz',st.quiz); var r={}, k; for(k in st.resume) if(k!=='streak') r[k]=st.resume[k]; wr('resume',r); if(st.resume&&st.resume.streak){ try{ localStorage.setItem('aplus-streak-v1',JSON.stringify({last:st.resume.streak.last,n:st.resume.streak.n,broke:0})); }catch(e){} } }
@@ -88,7 +88,7 @@
         applyLocal(rs); meta.at=rem.updated_at; saveMeta();
         if(!same(rs,loc)) reloadOnce();
       }
-      status('متزامن ✓');
+      status('متزامن');
     }).catch(function(e){ status('مش قادر يزامن دلوقتي'); }).then(function(){ busy=false; });
   }
   function reloadOnce(){ if(sessionStorage.getItem('aplus-rl')==='1'){ sessionStorage.removeItem('aplus-rl'); return; } sessionStorage.setItem('aplus-rl','1'); location.reload(); }

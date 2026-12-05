@@ -41,7 +41,7 @@
   function openBlob(w,b,title){
     if(w||!canPreview()){ var u0=URL.createObjectURL(b); if(w){ try{ w.location.href=u0; return; }catch(e){} } var a=document.createElement('a'); a.href=u0; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ if(!document.hidden) location.href=u0; },1200); return; }
     var u=URL.createObjectURL(b), o=document.createElement('div'); o.className='pdfov';
-    o.innerHTML='<div class="pdfov-bar"><b>'+(title||'ملخص الدرس')+'</b><span><a class="btn primary" target="_blank" rel="noopener" href="'+u+'">فتح كامل ↗</a><button type="button" class="btn">إغلاق ✕</button></span></div><iframe title="PDF" src="'+u+'#view=FitH"></iframe>';
+    o.innerHTML='<div class="pdfov-bar"><b>'+(title||'ملخص الدرس')+'</b><span><a class="btn primary" target="_blank" rel="noopener" href="'+u+'">فتح كامل ↗</a><button type="button" class="btn">إغلاق</button></span></div><iframe title="PDF" src="'+u+'#view=FitH"></iframe>';
     o.querySelector('button').onclick=function(){ o.remove(); setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} },60000); };
     document.body.appendChild(o);
   }
@@ -67,7 +67,7 @@
       return ks.reduce(function(p,k){ return p.then(function(){
         var l={n:+k}; st('بحمّل الملخصات '+done+' من '+ks.length);
         return getPdfSaved(l).then(function(b){ if(b){ done++; return; } return fetchPdf(l).then(function(){ done++; }).catch(function(){ fail++; }); });
-      }); }, Promise.resolve()).then(function(){ busy=false; st('اتحفظ '+done+' ملخص'+(fail?' (فشل '+fail+')':'')+' ✓'); });
+      }); }, Promise.resolve()).then(function(){ busy=false; st('اتحفظ '+done+' ملخص'+(fail?' (فشل '+fail+')':'')); });
     }).catch(function(e){ busy=false; if(e&&e.message==='login'){ st('سجّل دخول الأول.'); if(S()&&S().login) S().login(); } });
   }
 
@@ -110,7 +110,7 @@
         busy=false; allRun=false; if(wl){ try{ wl.release(); }catch(e){} }
         var msg=full?'المساحة على الجهاز خلصت. اتحفظ '+done+' من '+total+'. امسح حاجة وكمّل (الضغط تاني بيكمّل من حيث وقف).'
           :allStop?'وقفت. اتحفظ '+done+' من '+total+'. اضغط تاني عشان تكمّل.'
-          :'اتحفظ '+done+' من '+total+(fail?' (فشل '+fail+'، اضغط تاني يكمّل الباقي)':'')+(skipped?' · منهم '+skipped+' كانوا محفوظين':'')+' ✓';
+          :'اتحفظ '+done+' من '+total+(fail?' (فشل '+fail+'، اضغط تاني يكمّل الباقي)':'')+(skipped?' · منهم '+skipped+' كانوا محفوظين':'');
         st(msg); ref(); if(!cur) say(msg);
       });
     }).catch(function(e){ busy=false; allRun=false; if(e&&e.message==='login'){ st('سجّل دخول الأول.'); if(S()&&S().login) S().login(); } });
@@ -163,7 +163,7 @@
     var x=$('p-extra'); if(!x) return;
     isSaved(l).then(function(saved){
       if(!cur||cur!==l) return;
-      x.innerHTML='<button class="btn" type="button" id="p-off">'+(saved?'محفوظ أوفلاين ✓ (مسح)':'حفظ للأوفلاين')+'</button>'+(P[l.n]?'<button class="btn" type="button" id="p-pdf">ملخص PDF</button>':'')+(allRun?'<button class="btn" type="button" id="p-stop">إيقاف الحفظ ✕</button>':'<button class="btn primary" type="button" id="p-allvid">حفظ كل الفيديوهات أوفلاين</button><button class="btn primary" type="button" id="p-allpdf">حفظ كل الملخصات (PDF) أوفلاين</button>')+'<span class="off-st" id="p-st">'+(msg||(allRun?lastSt:''))+'</span>';
+      x.innerHTML='<button class="btn" type="button" id="p-off">'+(saved?'محفوظ أوفلاين (مسح)':'حفظ للأوفلاين')+'</button>'+(P[l.n]?'<button class="btn" type="button" id="p-pdf">ملخص PDF</button>':'')+(allRun?'<button class="btn" type="button" id="p-stop">إيقاف الحفظ</button>':'<button class="btn primary" type="button" id="p-allvid">حفظ كل الفيديوهات أوفلاين</button><button class="btn primary" type="button" id="p-allpdf">حفظ كل الملخصات (PDF) أوفلاين</button>')+'<span class="off-st" id="p-st">'+(msg||(allRun?lastSt:''))+'</span>';
       $('p-off').onclick=function(){ saved?removeSaved(l):saveOffline(l); };
       var pb=$('p-pdf'); if(pb) pb.onclick=function(){ openPdf(l); };
       var ap=$('p-allpdf'); if(ap) ap.onclick=function(){ saveAll('p'); };
@@ -208,7 +208,7 @@
         if(!rd) return r.blob();
         return (function pump(){ return rd.read().then(function(x){ if(x.done) return new Blob(parts,{type:'video/mp4'}); parts.push(x.value); got+=x.value.length; if(tot) st('بحمّل '+Math.round(got*100/tot)+'%'); return pump(); }); })();
       }).then(function(b){ return caches.open(CACHE).then(function(c){ return c.put(key(l),new Response(b,{headers:{'Content-Type':'video/mp4'}})); }); })
-      .then(function(){ busy=false; savingN=null; chg(); paintExtra(l,'اتحفظ على الجهاز ✓'); })
+      .then(function(){ busy=false; savingN=null; chg(); paintExtra(l,'اتحفظ على الجهاز'); })
       .catch(function(e){ busy=false; st('فشل الحفظ. جرّب تاني.'); setTimeout(function(){ savingN=null; chg(); },2500); });
     }).catch(function(e){ if(e&&e.message==='login'){ st('سجّل دخول الأول.'); if(S()&&S().login) S().login(); } });
   }
