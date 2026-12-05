@@ -244,3 +244,14 @@ html[data-theme=dark] .vt .vt-b.primary{color:#04121c}
   .vt{left:auto;right:24px;bottom:24px;width:360px}
   .vt-p{left:auto;right:24px;bottom:84px;width:360px}
 }
+
+/* v86: hide the timer pill, keep a small countdown chip in the top bar */
+.vt[hidden]{display:none}
+.vt .vt-x{padding:6px 9px;font-size:14px;line-height:1;color:var(--muted)}
+.vt-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);font:inherit;font-size:12px;font-weight:800;padding:5px 8px;border-radius:10px;
+  cursor:pointer;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}
+.vt-chip[hidden]{display:none}
+.vt-chip.brk{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--line))}
+.vt-chip svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vt-chip-fl{position:fixed;top:10px;left:10px;z-index:47}

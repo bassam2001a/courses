@@ -12,7 +12,7 @@
   var $=function(id){ return document.getElementById(id); };
 
   /* ---------- state (shared with study.html) ---------- */
-  var P={phase:'study',mode:'idle',endsAt:0,left:50*60,study:50,brk:17,sound:true,auto:false,src:'video'};
+  var P={phase:'study',mode:'idle',endsAt:0,left:50*60,study:50,brk:17,sound:true,auto:false,src:'video',hide:false};
   var hold=false, playing=false, tick=null;
 
   function clampM(v,a,b,def){ v=parseInt(v,10); if(!v||v<a) v=def; if(v>b) v=b; return v; }
@@ -29,6 +29,7 @@
         if(typeof o.sound==='boolean') P.sound=o.sound;
         if(typeof o.auto==='boolean') P.auto=o.auto;
         if(o.src==='manual'||o.src==='video') P.src=o.src;
+        if(typeof o.hide==='boolean') P.hide=o.hide;
       }
     }catch(e){}
     P.study=clampM(P.study,5,240,50);
@@ -94,7 +95,7 @@
   }
 
   /* ---------- the pill ---------- */
-  var bar=null, panel=null, phEl=null, tEl=null, fillEl=null, actEl=null, moreEl=null,
+  var bar=null, panel=null, chip=null, phEl=null, tEl=null, fillEl=null, actEl=null, moreEl=null,
       studyIn=null, brkIn=null, sndEl=null, endEl=null;
 
   function build(){
@@ -107,7 +108,8 @@
         '<span class="vt-bar"><i id="vt-fill"></i></span>'+
       '</button>'+
       '<button class="vt-b primary" id="vt-act" type="button">ابدأ</button>'+
-      '<button class="vt-b vt-more" id="vt-more" type="button" aria-label="إعدادات المؤقت" aria-expanded="false">⋯</button>';
+      '<button class="vt-b vt-more" id="vt-more" type="button" aria-label="إعدادات المؤقت" aria-expanded="false">⋯</button>'+
+      '<button class="vt-b vt-x" id="vt-x" type="button" aria-label="إخفاء المؤقت" title="إخفاء المؤقت">×</button>';
     panel=document.createElement('div');
     panel.className='vt-p'; panel.id='vt-p'; panel.hidden=true;
     panel.innerHTML='<div class="vt-set">'+
@@ -116,7 +118,15 @@
       '</div>'+
       '<div class="vt-row"><button class="chip" id="vt-snd" type="button" aria-pressed="true">الصوت شغال</button><button class="btn" id="vt-end" type="button">إنهاء الجلسة</button></div>'+
       '<p class="vt-note">المؤقت بيمشي مع الفيديو: يبدأ لوحده لما تشغّل الدرس، ويقف لما توقفه، ويرجع يكمّل لما تشغّله تاني. لما وقت المذاكرة يخلص بيدّي صوت ويقف الفيديو عشان البريك.</p>';
+    /* small countdown chip in the top bar: where the pill goes when he hides it */
+    chip=document.createElement('button');
+    chip.type='button'; chip.className='vt-chip'; chip.id='vt-chip'; chip.hidden=true;
+    chip.setAttribute('aria-label','مؤقت المذاكرة');
+    chip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.4 2"/></svg><span id="vt-chip-t">50:00</span>';
+
     document.body.appendChild(bar); document.body.appendChild(panel);
+    var slot=document.querySelector('.topbar .tb-right');
+    if(slot) slot.insertBefore(chip, slot.firstChild); else { chip.className='vt-chip vt-chip-fl'; document.body.appendChild(chip); }
     document.body.classList.add('has-vt');
 
     phEl=$('vt-ph'); tEl=$('vt-t'); fillEl=$('vt-fill'); actEl=$('vt-act'); moreEl=$('vt-more');
@@ -133,6 +143,8 @@
     brkIn.addEventListener('change',function(){ P.brk=clampM(brkIn.value,1,60,17); save(); paint(); });
     sndEl.addEventListener('click',function(){ P.sound=!P.sound; if(P.sound) unlock(); save(); paint(); });
     endEl.addEventListener('click',function(){ endEarly(); });
+    $('vt-x').addEventListener('click',function(){ P.hide=true; save(); paint(); });
+    chip.addEventListener('click',function(){ P.hide=false; save(); paint(); });
     paint();
   }
   function togglePanel(){ if(!panel) return; panel.hidden=!panel.hidden; moreEl.setAttribute('aria-expanded',panel.hidden?'false':'true'); if(!panel.hidden) paint(); }
@@ -225,6 +237,12 @@
     if(phEl){ phEl.textContent=isBrk?'بريك':'مذاكرة'; phEl.className='vt-ph'+(isBrk?' brk':''); }
     if(tEl) tEl.textContent=clock(left);
     if(fillEl) fillEl.style.width=pct+'%';
+    var hid=!!P.hide;
+    bar.hidden=hid;
+    if(hid && panel && !panel.hidden) panel.hidden=true;
+    if(chip){ chip.hidden=!hid; chip.className='vt-chip'+(isBrk?' brk':''); }
+    var ct=document.getElementById('vt-chip-t'); if(ct) ct.textContent=clock(left);
+    if(document.body.classList.contains('has-vt')===hid) document.body.classList.toggle('has-vt',!hid);
     bar.className='vt'+(P.mode==='run'?' on':'')+(isBrk?' brk':'');
     if(actEl){
       actEl.textContent = P.mode==='run'? 'إيقاف' : (P.mode==='pause'?'كمّل':'ابدأ');

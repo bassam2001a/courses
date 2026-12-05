@@ -256,7 +256,7 @@
   function exportAll(){
     var log=S.raw(), site={};
     SITE_KEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if(v!=null) site[k]=v; }catch(e){} });
-    var data={app:'courses', version:'v85', exportedAt:new Date().toISOString(),
+    var data={app:'courses', version:'v86', exportedAt:new Date().toISOString(),
       study:{goal:S.goal(), days:log.days||{}, sessions:log.sessions||[]}, site:site};
     var name='study-backup-'+S.dayKey()+'.json';
     var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
