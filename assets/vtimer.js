@@ -125,8 +125,9 @@
     chip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.4 2"/></svg><span id="vt-chip-t">50:00</span>';
 
     document.body.appendChild(bar); document.body.appendChild(panel);
-    var slot=document.querySelector('.topbar .tb-right');
-    if(slot) slot.insertBefore(chip, slot.firstChild); else { chip.className='vt-chip vt-chip-fl'; document.body.appendChild(chip); }
+    chip.className='vt-chip vt-chip-fl';
+    document.body.appendChild(chip);
+    placeChip(); setTimeout(placeChip,400); setTimeout(placeChip,1500);
     document.body.classList.add('has-vt');
 
     phEl=$('vt-ph'); tEl=$('vt-t'); fillEl=$('vt-fill'); actEl=$('vt-act'); moreEl=$('vt-more');
@@ -146,6 +147,18 @@
     $('vt-x').addEventListener('click',function(){ P.hide=true; save(); paint(); });
     chip.addEventListener('click',function(){ P.hide=false; save(); paint(); });
     paint();
+  }
+  /* the top bar is built by ui.js, which can load after this file: keep the chip docked there */
+  function placeChip(){
+    if(!chip) return;
+    var slot=document.querySelector('.topbar .tb-right');
+    if(slot){
+      if(chip.parentNode!==slot) slot.insertBefore(chip, slot.firstChild);
+      chip.classList.remove('vt-chip-fl');
+    }else{
+      if(chip.parentNode!==document.body) document.body.appendChild(chip);
+      chip.classList.add('vt-chip-fl');
+    }
   }
   function togglePanel(){ if(!panel) return; panel.hidden=!panel.hidden; moreEl.setAttribute('aria-expanded',panel.hidden?'false':'true'); if(!panel.hidden) paint(); }
 
@@ -240,7 +253,7 @@
     var hid=!!P.hide;
     bar.hidden=hid;
     if(hid && panel && !panel.hidden) panel.hidden=true;
-    if(chip){ chip.hidden=!hid; chip.className='vt-chip'+(isBrk?' brk':''); }
+    if(chip){ chip.hidden=!hid; if(isBrk) chip.classList.add('brk'); else chip.classList.remove('brk'); }
     var ct=document.getElementById('vt-chip-t'); if(ct) ct.textContent=clock(left);
     if(document.body.classList.contains('has-vt')===hid) document.body.classList.toggle('has-vt',!hid);
     bar.className='vt'+(P.mode==='run'?' on':'')+(isBrk?' brk':'');
