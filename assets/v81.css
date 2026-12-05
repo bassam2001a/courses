@@ -255,3 +255,24 @@ html[data-theme=dark] .vt .vt-b.primary{color:#04121c}
 .vt-chip.brk{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--line))}
 .vt-chip svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vt-chip-fl{position:fixed;top:10px;left:10px;z-index:47}
+
+/* v89: phone/tablet - the lesson video stays pinned under the top bar; only the page list scrolls */
+@media(max-width:1023px){
+  .wrap:has(>.player:not([hidden]))>.player{
+    position:sticky;top:calc(var(--top-h) + 6px);z-index:30;margin-top:6px;
+    max-height:calc(100vh - var(--top-h) - var(--tab-h) - 150px);
+    max-height:calc(100dvh - var(--top-h) - var(--tab-h) - 150px - env(safe-area-inset-bottom));
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  }
+  .wrap:has(>.player:not([hidden]))>.player .frame{position:sticky;top:0;z-index:2}
+  .wrap:has(>.player:not([hidden]))>.player .player-bar{padding:8px 12px}
+  .wrap:has(>.player:not([hidden]))>.player .player-bar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wrap:has(>.player:not([hidden]))>.player .player-bar a{white-space:nowrap;flex:0 0 auto}
+}
+/* phone held sideways: keep the video fully on screen */
+@media(max-width:1023px) and (orientation:landscape) and (max-height:520px){
+  .wrap:has(>.player:not([hidden]))>.player{top:calc(var(--top-h) + 4px);
+    max-height:calc(100vh - var(--top-h) - 8px);max-height:calc(100dvh - var(--top-h) - 8px)}
+  .wrap:has(>.player:not([hidden]))>.player .frame{
+    width:min(100%,calc((100vh - var(--top-h) - 70px)*1.7778));margin:0 auto}
+}
