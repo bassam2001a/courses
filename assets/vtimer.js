@@ -271,6 +271,8 @@
   /* ---------- boot ---------- */
   function boot(){
     load(); build();
+    /* a video-linked session must not keep running after the page was left with the video off */
+    if(P.mode==='run' && P.src==='video' && !isPlaying()){ P.left=leftSec(); P.mode='pause'; save(); }
     if(P.mode==='run' && Date.now()>=P.endsAt){ finish(); }
     paint(); ensureTick();
     document.addEventListener('visibilitychange',function(){ if(!document.hidden){ loop(); } });
