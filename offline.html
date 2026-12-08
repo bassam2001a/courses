@@ -13,13 +13,42 @@
 <link rel="stylesheet" href="assets/styles.css?v=90">
 <link rel="stylesheet" href="assets/v81.css?v=90">
 <style>
-  .localbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;margin:0 0 12px;border:1px solid rgba(11,107,181,.25);border-radius:14px;background:rgba(11,107,181,.06)}
-  .localbar .lbl{font-weight:700}
-  .localbar select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#111}
+  .localbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;margin:0 0 10px;border:1px solid rgba(11,107,181,.25);border-radius:14px;background:rgba(11,107,181,.06)}
   .localbar .off-st{font-size:.9rem;opacity:.85}
-  .localbar .dir{font-weight:700}
-  .localnote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.05);font-size:.92rem;line-height:1.7}
-  html[data-theme="dark"] .localbar select{background:#1b1f24;color:#eee;border-color:rgba(255,255,255,.2)}
+  .localnote{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.10);font-size:.92rem;line-height:1.7}
+  .osplit{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+  .oplayer{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .oplayer[hidden]{display:none}
+  .oframe{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+  .oframe video{position:absolute;inset:0;width:100%;height:100%;background:#000;border-radius:0}
+  .opbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;font-size:13px;color:var(--muted)}
+  .opbar b{color:var(--ink);font-size:13.5px;font-weight:600;word-break:break-word}
+  .oextra{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 12px}
+  .flash{margin:0 0 10px}
+  .olist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .orow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
+  .orow.now{border-color:var(--accent);box-shadow:0 0 0 2px rgba(11,107,181,.18)}
+  .orow.done .oname{opacity:.65;text-decoration:line-through}
+  .onum{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(11,107,181,.12);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px}
+  .oinfo{flex:1 1 auto;min-width:0}
+  .oname{font-weight:700;font-size:14px;line-height:1.4;word-break:break-word}
+  .ometa{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:12px;color:var(--muted)}
+  .ometa .t{background:rgba(127,127,127,.16);border-radius:999px;padding:1px 8px}
+  .ometa .t.on{background:rgba(11,107,181,.14);color:var(--accent)}
+  .oacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .obtn{font:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+  .obtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .obtn:disabled{opacity:.35;cursor:default}
+  .oempty{color:var(--muted);font-size:14px;padding:16px;text-align:center}
+  @media(min-width:900px){
+    .osplit{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+    .oplayer{position:sticky;top:calc(var(--top-h,56px) + 14px)}
+  }
+  @media(max-width:560px){
+    .orow{flex-wrap:wrap}
+    .oacts{width:100%;justify-content:flex-start;padding-top:4px}
+    .onum{flex:0 0 30px;height:30px}
+  }
 </style>
 </head>
 <body>
@@ -27,78 +56,41 @@
   <header class="bar">
     <a class="back" href="index.html">→ الرئيسية</a>
     <h1>الأوفلاين</h1>
-    <p class="sub">شغّل دروس الكورس من فولدر على جهازك، من غير رفع ومن غير نت.</p>
-    <div class="progress">
-      <div class="top"><span id="cnt">خلصت 0 من 0</span><span id="left">باقي 0 درس</span><span id="pct">0%</span></div>
-      <div class="track"><div class="fill" id="fill"></div></div>
-      <div class="mv-chips" id="mv-chips" hidden></div>
-    </div>
+    <p class="sub">شغّل أي فيديوهات من فولدر على جهازك — من غير رفع ومن غير نت.</p>
   </header>
 
   <section class="localbar" aria-label="اختيار الفولدر">
-    <label class="lbl" for="coursesel">الكورس</label>
-    <select id="coursesel">
-      <option value="net">CompTIA Network+</option>
-      <option value="aplus">CompTIA A+</option>
-      <option value="eng">كورس الإنجليزي — طليق</option>
-      <option value="ccna" disabled>CCNA (لسه)</option>
-    </select>
-    <button class="btn primary" id="pick" type="button">اختار فولدر الفيديوهات</button>
+    <button class="btn primary" id="pick" type="button">اختار فولدر</button>
+    <button class="btn" id="pickv" type="button">اختار ملفات</button>
     <input type="file" id="pickfiles" webkitdirectory directory multiple hidden aria-hidden="true" tabindex="-1">
-    <input type="file" id="pickvids" accept="video/*" multiple hidden aria-hidden="true" tabindex="-1">
-    <button class="btn" id="pickv" type="button" hidden>اختار ملفات</button>
+    <input type="file" id="pickvids" accept="video/*,.mkv,.avi,.m4v,.mov,.webm,.mp4" multiple hidden aria-hidden="true" tabindex="-1">
+    <input type="file" id="replfile" accept="video/*,.mkv,.avi,.m4v,.mov,.webm,.mp4" hidden aria-hidden="true" tabindex="-1">
     <span class="off-st" id="locst">مفيش فولدر مختار</span>
   </section>
 
-  <p class="localnote" id="localnote">الفيديوهات بتتقرا من جهازك مباشرة، مفيش أي رفع. سمّي الملفات بأرقام الدروس: 01.mp4، 02.mp4 … وهكذا. لو المتصفح مش بيدعم اختيار الفولدر، استخدم زرار «اختار ملفات» (أو اسحب الفولدر) وده بيشتغل على فايرفوكس وسفاري كمان.</p>
+  <p class="localnote" id="localnote">الفيديوهات بتتقرا من جهازك مباشرة، مفيش أي رفع ولا نت. بيقبل mp4 و mkv و webm و mov و m4v و avi، وبيترتبوا بالأرقام (1، 2، 10). الترتيب والتبديل والتقدم بيتحفظوا، وبعد الريفريش تختار الفولدر تاني بضغطة.</p>
 
-  <div class="acc" id="acc"></div>
-
-  <div class="resume" id="resume" hidden></div>
-
-  <div class="player" id="player" hidden>
-    <div class="frame"><div id="yt"></div><video id="mv" controls playsinline preload="metadata" hidden></video></div>
-    <div class="player-bar"><b id="p-title"></b><a id="p-open" href="index.html" hidden>افتح على يوتيوب ↗</a></div>
-    <div class="player-extra" id="p-extra"></div>
-    <div class="player-quiz" id="p-quiz"></div>
-  </div>
-
-  <div class="toolbar">
-    <input id="q" type="search" placeholder="دوّر على درس…" aria-label="بحث في الدروس">
-    <div class="chips">
-      <button class="chip" data-f="all" aria-pressed="true" type="button">الكل</button>
-      <button class="chip" data-f="todo" aria-pressed="false" type="button">لسه</button>
-      <button class="chip" data-f="done" aria-pressed="false" type="button">خلصت</button>
+  <div class="osplit">
+    <div class="oplayer" id="player" hidden>
+      <div class="oframe"><video id="mv" controls playsinline preload="metadata"></video></div>
+      <div class="opbar"><b id="p-title"></b><span class="off-st" id="p-st"></span></div>
+      <div class="oextra">
+        <button class="btn" id="p-prev" type="button">السابق</button>
+        <button class="btn" id="p-next" type="button">التالي</button>
+        <button class="btn" id="p-done" type="button">علّمه خلص</button>
+        <button class="btn" id="p-close" type="button">اقفل المشغّل</button>
+      </div>
     </div>
-    <button class="btn" id="export" type="button">تصدير الملاحظات</button>
+    <div class="olistwrap">
+      <div class="flash" id="flash" hidden></div>
+      <ol class="olist" id="list"></ol>
+      <div class="oempty" id="empty">مفيش فيديوهات لسه — دوس «اختار فولدر».</div>
+    </div>
   </div>
-
-  <div class="flash" id="flash" hidden></div>
-
-  <ol class="lessons" id="list"></ol>
-
 </div>
 <script src="assets/motiv.js?v=90"></script>
 <script src="assets/account.js?v=90"></script>
-<script>
-/* Course table for the offline page. To add CCNA later: add one line here,
-   drop its data file in data/, and remove the disabled option in the select. */
-(function(){
-  var C={
-    aplus:{key:'aplus',title:'CompTIA A+',file:'A+',src:'data/aplus.js'},
-    net:{key:'net',title:'CompTIA Network+',file:'Network+',src:'data/network.js'},
-    eng:{key:'eng',title:'كورس الإنجليزي — طليق',file:'English',src:'data/english.js'}
-  };
-  var key=(new URLSearchParams(location.search)).get('course')||'net';
-  var c=C[key]||C.net;
-  window.OFFLINE_COURSES=C; window.OFFLINE_KEY=key;
-  window.COURSE={key:c.key,title:c.title,file:c.file};
-  document.write('<script src="'+c.src+'?v=90"><\/script>');
-})();
-</script>
-<script src="assets/media-local.js?v=90"></script>
-<script src="assets/app.js?v=90"></script>
-<script src="assets/vtimer.js?v=90"></script>
+<script src="assets/offline-app.js?v=90"></script>
 <script src="assets/ui.js?v=90"></script>
 </body>
 </html>
