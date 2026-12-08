@@ -1,22 +1,33 @@
 (function(){
   var V=window.APLUS_VIDEOS||{}, P=window.APLUS_PDFS||{};
-  var GH=window.APLUS_GH||{}, GHB=window.APLUS_GH_BASE||'';
-  function gh(l){ return GH[l.n]?GHB+GH[l.n]:null; }
-  function ghSize(l){ var b=(window.APLUS_GH_SIZE||{})[l.n]; if(!b) return ''; var mb=b/1000000; return (mb>=10?Math.round(mb):mb.toFixed(1))+' ميجا'; }
+  var GH=window.APLUS_GH||{}, GHB=window.APLUS_GH_BASE||'', GP=window.APLUS_GH_PARTS||{};
+  function parts(l){ return (l&&GP[l.n])||null; }
+  function ghTotal(l){ var p=parts(l); if(p){ var t=0; for(var i=0;i<p.length;i++) t+=p[i][1]||0; return t; } return (window.APLUS_GH_SIZE||{})[l.n]||0; }
+  function ghPartUrl(l,i){ var p=parts(l); return (p&&p[i])?GHB+p[i][0]:null; }
+  function gh(l){ var p=parts(l); if(p) return GHB+p[0][0]; return GH[l.n]?GHB+GH[l.n]:null; }
+  function ghSize(l){ var b=ghTotal(l); if(!b) return ''; var mb=b/1000000; return (mb>=10?Math.round(mb):mb.toFixed(1))+' ميجا'; }
+  function mb2(b){ var mb=(b||0)/1000000; return (mb>=10?Math.round(mb):mb.toFixed(1))+' ميجا'; }
   var CACHE='aplus-vid-v1', KOK='aplus-off-ok-v1';
-  var allRun=false, allStop=false, lastSt='', cur=null, blobUrl=null, act=false, lastSave=0, hooks=null, busy=false;
+  var allRun=false, allStop=false, lastSt='', cur=null, blobUrl=null, act=false, lastSave=0, hooks=null, busy=false, pst=null;
   function S(){ return window.AplusSync; }
   function $(id){ return document.getElementById(id); }
   function mv(){ return $('mv'); }
   function ytEl(){ return document.getElementById('yt'); }
-  function key(l){ return '/offline/'+(GH[l.n]?('gh/'+GH[l.n]):V[l.n]); }
+  function key(l){ var p=parts(l); if(p) return '/offline/gh/'+p[0][0]; return '/offline/'+(GH[l.n]?('gh/'+GH[l.n]):V[l.n]); }
+  function keyAt(l,i){ var p=parts(l); return p?('/offline/gh/'+p[i][0]):key(l); }
+  function allKeys(l){ var p=parts(l); if(p){ var a=[]; for(var i=0;i<p.length;i++) a.push(keyAt(l,i)); return a; } return (V[l.n]||GH[l.n])?[key(l)]:[]; }
   function unlocked(){ var s=S(); try{ var v=localStorage.getItem(KOK); return !!v && (!s||!s.uid()||v===s.uid()||!s.loggedIn()); }catch(e){ return false; } }
   function hasCache(){ return !!(window.caches); }
   function getSaved(l){
     if(!hasCache()||!(V[l.n]||GH[l.n])) return Promise.resolve(null);
     return caches.open(CACHE).then(function(c){ return c.match(key(l)); }).then(function(r){ return r?r.blob():null; }).catch(function(){ return null; });
   }
-  function isSaved(l){ if(!hasCache()||!(V[l.n]||GH[l.n])) return Promise.resolve(false); return caches.open(CACHE).then(function(c){ return c.match(key(l)); }).then(function(r){ return !!r; }).catch(function(){ return false; }); }
+  function isSaved(l){
+    if(!hasCache()) return Promise.resolve(false);
+    var ks=allKeys(l); if(!ks.length) return Promise.resolve(false);
+    return caches.open(CACHE).then(function(c){ return Promise.all(ks.map(function(k){ return c.match(k).then(function(r){ return !!r; }); })); })
+      .then(function(a){ return a.every(Boolean); }).catch(function(){ return false; });
+  }
   function sign(path){
     var s=S(); if(!s||!s.loggedIn()) return Promise.reject(new Error('login'));
     if(path.indexOf('2:')===0){
@@ -28,7 +39,7 @@
       return fetch(s.url+'/storage/v1/object/sign/videos/'+path,{method:'POST',headers:{apikey:s.key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:21600})});
     }).then(function(r){ return r.json().then(function(j){ if(!r.ok||!j.signedURL){ var e=new Error((j&&(j.message||j.error))||('HTTP '+r.status)); e.status=r.status; throw e; } return s.url+'/storage/v1'+j.signedURL; }); });
   }
-  function canPlay(l){ if(GH[l.n]) return true; if(!V[l.n]) return false; var s=S(); return !!(s&&s.loggedIn()) || (unlocked()&&hasCache()); }
+  function canPlay(l){ if(GH[l.n]||parts(l)) return true; if(!V[l.n]) return false; var s=S(); return !!(s&&s.loggedIn()) || (unlocked()&&hasCache()); }
   function hasPdf(l){ return !!P[l.n]; }
   function say(msg){ var f=$('flash'); if(f){ f.textContent=msg; f.hidden=!msg; } }
   function pkey(l){ return '/offline/pdf/'+P[l.n]; }
@@ -74,13 +85,31 @@
     }).catch(function(e){ busy=false; if(e&&e.message==='login'){ st('سجّل دخول الأول.'); if(S()&&S().login) S().login(); } });
   }
 
-  function fetchVideoBlob(l,onp){
-    return (gh(l)?Promise.resolve(gh(l)):sign(V[l.n])).then(function(u){ return fetch(u); }).then(function(r){
+  function grab(url,onp){
+    return fetch(url).then(function(r){
       if(!r.ok){ var e=new Error('HTTP '+r.status); e.status=r.status; throw e; }
-      var tot=+r.headers.get('content-length')||0, got=0, parts=[], rd=r.body&&r.body.getReader?r.body.getReader():null;
+      var tot=+r.headers.get('content-length')||0, got=0, chunks=[], rd=r.body&&r.body.getReader?r.body.getReader():null;
       if(!rd) return r.blob();
-      return (function pump(){ return rd.read().then(function(x){ if(x.done) return new Blob(parts,{type:'video/mp4'}); parts.push(x.value); got+=x.value.length; if(tot&&onp) onp(Math.round(got*100/tot)); return pump(); }); })();
+      return (function pump(){ return rd.read().then(function(x){ if(x.done) return new Blob(chunks,{type:'video/mp4'}); chunks.push(x.value); got+=x.value.length; if(tot&&onp) onp(got,tot); return pump(); }); })();
     });
+  }
+  function cacheVideo(l,onp){
+    var p=parts(l);
+    if(!p){
+      return (gh(l)?Promise.resolve(gh(l)):sign(V[l.n])).then(function(u){ return grab(u,function(g,t){ if(onp) onp(Math.round(g*100/t)); }); })
+        .then(function(b){ return caches.open(CACHE).then(function(c){ return c.put(key(l),new Response(b,{headers:{'Content-Type':'video/mp4'}})); }); });
+    }
+    var totalB=0; for(var k=0;k<p.length;k++) totalB+=p[k][1]||0;
+    var doneB=0, i=0;
+    function next(){
+      if(i>=p.length) return Promise.resolve();
+      var idx=i;
+      return grab(GHB+p[idx][0],function(g){ if(onp&&totalB) onp(Math.round((doneB+g)*100/totalB)); }).then(function(b){
+        doneB+=b.size;
+        return caches.open(CACHE).then(function(c){ return c.put(keyAt(l,idx),new Response(b,{headers:{'Content-Type':'video/mp4'}})); });
+      }).then(function(){ i++; return next(); });
+    }
+    return next();
   }
   function saveAll(mode){
     if(busy) return;
@@ -101,7 +130,7 @@
         return chk.then(function(have){
           if(have){ done++; skipped++; return; }
           st('بحمّل '+label+' ('+(done+fail+1)+' من '+total+')…');
-          var job=isV?fetchVideoBlob(l,function(pc){ st('بحمّل '+label+' '+pc+'% ('+(done+fail+1)+' من '+total+')'); }).then(function(b){ return caches.open(CACHE).then(function(c){ return c.put(key(l),new Response(b,{headers:{'Content-Type':'video/mp4'}})); }); }):fetchPdf(l);
+          var job=isV?cacheVideo(l,function(pc){ st('بحمّل '+label+' '+pc+'% ('+(done+fail+1)+' من '+total+')'); }):fetchPdf(l);
           return job.then(function(){ done++; }).catch(function(e){
             if(e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||''))){ full=true; return; }
             fail++;
@@ -124,7 +153,7 @@
     Object.keys(V).forEach(function(n){ out.hv[n]=1; }); Object.keys(GH).forEach(function(n){ out.hv[n]=1; }); Object.keys(P).forEach(function(n){ out.hp[n]=1; });
     if(!hasCache()) return Promise.resolve(out);
     return caches.open(CACHE).then(function(c){
-      var jobs=[]; Object.keys(V).forEach(function(n){ jobs.push(c.match(key({n:+n})).then(function(r){ if(r) out.v[n]=1; })); });
+      var jobs=[]; Object.keys(V).forEach(function(n){ jobs.push(isSaved({n:+n}).then(function(ok){ if(ok) out.v[n]=1; })); });
       Object.keys(P).forEach(function(n){ jobs.push(c.match(pkey({n:+n})).then(function(r){ if(r) out.p[n]=1; })); });
       return Promise.all(jobs);
     }).then(function(){ return out; }).catch(function(){ return out; });
@@ -133,16 +162,83 @@
     var v=mv(); if(v){ try{ v.pause(); }catch(e){} v.hidden=true; v.removeAttribute('src'); v.load&&v.load(); }
     var y=ytEl(); if(y) y.style.display='';
     if(blobUrl){ try{ URL.revokeObjectURL(blobUrl); }catch(e){} blobUrl=null; }
+    if(pst){ pst.urls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} }); pst=null; }
+    dropBar();
     act=false; cur=null; var x=$('p-extra'); if(x) x.innerHTML='';
   }
   function active(){ return act; }
-  function flushPos(){ var v=mv(); if(act&&v&&hooks&&cur){ hooks.save(v.currentTime||0); } }
+  function absolute(){ var v=mv(); if(!v) return 0; var t=v.currentTime||0; return pst?((pst.off[pst.i]||0)+t):t; }
+  function flushPos(){ var v=mv(); if(act&&v&&hooks&&cur){ hooks.save(absolute()); } }
+  function clock2(s){ s=Math.max(0,Math.floor(s||0)); var m=Math.floor(s/60), h=Math.floor(m/60); m=m%60; var ss=s%60; function p(x){ return (x<10?'0':'')+x; } return h?(h+':'+p(m)+':'+p(ss)):(m+':'+p(ss)); }
+  function frameEl(){ return document.querySelector('.frame')||(mv()&&mv().parentNode)||null; }
+  function dropBar(){ var b=$('p-pbar'); if(b) b.remove(); }
+  function buildBar(){
+    dropBar(); var f=frameEl(); if(!f||!pst) return;
+    var d=document.createElement('div'); d.id='p-pbar'; d.className='p-pbar';
+    d.innerHTML='<input type="range" id="p-seek" min="0" max="1000" step="1" value="0" aria-label="موضع الفيديو"><span class="p-time" id="p-time">0:00 / 0:00</span>';
+    f.appendChild(d);
+    var r=d.querySelector('#p-seek');    r.addEventListener('input',function(){ d.setAttribute('data-drag','1'); });
+    r.addEventListener('change',function(){ d.removeAttribute('data-drag'); var total=pst?pst.off[pst.off.length-1]:0; jumpTo((+r.value/1000)*total); });
+    paintBar();
+  }
+  function paintBar(){
+    if(!pst) return; var bar=$('p-pbar'); if(!bar) return;
+    var r=$('p-seek'), tEl=$('p-time'); if(!r||!tEl) return;
+    var total=pst.off[pst.off.length-1], a=absolute();
+    if(!bar.getAttribute('data-drag')) r.value=String(Math.round(total?(a/total)*1000:0));
+    tEl.textContent=clock2(a)+' / '+clock2(total);
+  }
+  function jumpTo(t){
+    if(!pst) return; var v=mv(); if(!v) return;
+    var off=pst.off, i=0;
+    for(var k=off.length-2;k>=0;k--){ if(t>=off[k]-0.05){ i=k; break; } }
+    var local=Math.max(0,t-off[i]);
+    if(i===pst.i){ try{ v.currentTime=local; }catch(e){} }
+    else { loadPart(i,local); }
+    paintBar();
+  }
+  function loadPart(i,local){
+    var v=mv(); if(!v||!pst) return;
+    pst.i=i;
+    v.src=pst.urls[i]||ghPartUrl(pst.l,i);
+    var once=function(){ v.removeEventListener('loadedmetadata',once); if(local>0){ try{ v.currentTime=local; }catch(e){} } var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); paintBar(); };
+    v.addEventListener('loadedmetadata',once);
+    v.load();
+  }
+  function playParts(l,p,startAt){
+    var v=mv(); if(!v) return;
+    var off=[0], s=0, i;
+    for(i=0;i<p.length;i++){ s+=(p[i][2]||0); off.push(s); }
+    pst={l:l, p:p, off:off, i:0, urls:[]};
+    v.ontimeupdate=function(){ var n=Date.now(); if(n-lastSave>4000){ lastSave=n; flushPos(); } paintBar(); };
+    v.onpause=function(){ flushPos(); };
+    v.onended=function(){
+      if(!act||!pst) return;
+      if(pst.i<pst.p.length-1){ loadPart(pst.i+1,0); return; }
+      if(hooks) hooks.end();
+    };
+    v.onerror=function(){ if(!act) return; say('الفيديو مش بيشتغل. تأكد من النت أو افتحه على يوتيوب.'); };
+    var t=startAt||0; if(l.dur&&t>l.dur-15) t=0;
+    var go=function(){
+      var j=0; for(var k=off.length-2;k>=0;k--){ if(t>=off[k]-0.05){ j=k; break; } }
+      loadPart(j,Math.max(0,t-off[j]));
+      buildBar();
+    };
+    if(!hasCache()){ go(); return; }
+    caches.open(CACHE).then(function(c){ return Promise.all(p.map(function(x,idx){ return c.match(keyAt(l,idx)).then(function(r){ return r?r.blob():null; }); })); })
+      .then(function(bs){ if(bs.every(Boolean)&&pst&&pst.l===l){ pst.urls=bs.map(function(b){ return URL.createObjectURL(b); }); } })
+      .then(go).catch(go);
+  }
   function play(l,startAt,h){
     var v=mv(); if(!v) return;
     cur=l; hooks=h; act=true; lastSave=0;
     var y=ytEl(); if(y) y.style.display='none';
     v.hidden=false;
     if(blobUrl){ try{ URL.revokeObjectURL(blobUrl); }catch(e){} blobUrl=null; }
+    if(pst){ pst.urls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} }); pst=null; }
+    dropBar();
+    var pp=parts(l);
+    if(pp){ paintExtra(l); playParts(l,pp,startAt); return; }
     var go=function(src){
       v.src=src;
       var st=startAt||0, d=l.dur||0; if(st>0&&d&&st>d-15) st=0;
@@ -167,7 +263,10 @@
     var x=$('p-extra'); if(!x) return;
     isSaved(l).then(function(saved){
       if(!cur||cur!==l) return;
-      x.innerHTML='<button class="btn" type="button" id="p-off">'+(saved?'محفوظ أوفلاين (مسح)':'حفظ للأوفلاين')+'</button>'+(gh(l)?'<a class="btn primary" id="p-dl" href="'+gh(l)+'" download="'+l.n+'.mp4" target="_blank" rel="noopener">تنزيل الفيديو (MP4)'+(ghSize(l)?' · '+ghSize(l):'')+'</a>':'')+(P[l.n]?'<button class="btn" type="button" id="p-pdf">ملخص PDF</button>':'')+(allRun?'<button class="btn" type="button" id="p-stop">إيقاف الحفظ</button>':'<button class="btn primary" type="button" id="p-allvid">حفظ كل الفيديوهات أوفلاين</button><button class="btn primary" type="button" id="p-allpdf">حفظ كل الملخصات (PDF) أوفلاين</button>')+'<span class="off-st" id="p-st">'+(msg||(allRun?lastSt:''))+'</span>';
+      var pp=parts(l), dl='';
+      if(pp){ dl=pp.map(function(q,i){ return '<a class="btn primary" id="p-dl'+(i+1)+'" href="'+GHB+q[0]+'" download="'+l.n+'-'+(i+1)+'.mp4" target="_blank" rel="noopener">تنزيل الجزء '+(i+1)+' · '+mb2(q[1])+'</a>'; }).join('')+'<span class="p-size" id="p-size">الحجم الكلي '+ghSize(l)+'</span>'; }
+      else if(gh(l)){ dl='<a class="btn primary" id="p-dl" href="'+gh(l)+'" download="'+l.n+'.mp4" target="_blank" rel="noopener">تنزيل الفيديو (MP4)'+(ghSize(l)?' · '+ghSize(l):'')+'</a>'; }
+      x.innerHTML='<button class="btn" type="button" id="p-off">'+(saved?'محفوظ أوفلاين (مسح)':'حفظ للأوفلاين')+'</button>'+dl+(P[l.n]?'<button class="btn" type="button" id="p-pdf">ملخص PDF</button>':'')+(allRun?'<button class="btn" type="button" id="p-stop">إيقاف الحفظ</button>':'<button class="btn primary" type="button" id="p-allvid">حفظ كل الفيديوهات أوفلاين</button><button class="btn primary" type="button" id="p-allpdf">حفظ كل الملخصات (PDF) أوفلاين</button>')+'<span class="off-st" id="p-st">'+(msg||(allRun?lastSt:''))+'</span>';
       $('p-off').onclick=function(){ saved?removeSaved(l):saveOffline(l); };
       var pb=$('p-pdf'); if(pb) pb.onclick=function(){ openPdf(l); };
       var ap=$('p-allpdf'); if(ap) ap.onclick=function(){ saveAll('p'); };
@@ -177,7 +276,7 @@
   }
   function chg(){ try{ window.dispatchEvent(new Event('aplus-offline')); }catch(e){} }
   function st(t){ lastSt=t||''; if(savingN!=null){ try{ window.dispatchEvent(new CustomEvent('aplus-save-st',{detail:{n:savingN,t:lastSt}})); }catch(e){} } var e=$('p-st'); if(e) e.textContent=lastSt; }
-  function removeSaved(l){ caches.open(CACHE).then(function(c){ return c.delete(key(l)); }).then(function(){ chg(); paintExtra(l,'اتمسحت النسخة المحفوظة.'); }); }
+  function removeSaved(l){ caches.open(CACHE).then(function(c){ return Promise.all(allKeys(l).map(function(k){ return c.delete(k); })); }).then(function(){ chg(); paintExtra(l,'اتمسحت النسخة المحفوظة.'); }); }
   function gate(){
     return new Promise(function(res,rej){
       if(unlocked()){ res(); return; }
@@ -203,16 +302,11 @@
   function saveOffline(l){
     if(busy) return; savingN=l.n;
     if(!hasCache()){ st('المتصفح ده مش بيدعم الحفظ.'); return; }
-    var open=gh(l)?Promise.resolve():gate();
+    var open=(gh(l)||parts(l))?Promise.resolve():gate();
     open.then(function(){
       busy=true; st('بحمّل…');
       if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
-      return (gh(l)?Promise.resolve(gh(l)):sign(V[l.n])).then(function(u){ return fetch(u); }).then(function(r){
-        if(!r.ok) throw new Error('HTTP '+r.status);
-        var tot=+r.headers.get('content-length')||0, got=0, parts=[], rd=r.body&&r.body.getReader?r.body.getReader():null;
-        if(!rd) return r.blob();
-        return (function pump(){ return rd.read().then(function(x){ if(x.done) return new Blob(parts,{type:'video/mp4'}); parts.push(x.value); got+=x.value.length; if(tot) st('بحمّل '+Math.round(got*100/tot)+'%'); return pump(); }); })();
-      }).then(function(b){ return caches.open(CACHE).then(function(c){ return c.put(key(l),new Response(b,{headers:{'Content-Type':'video/mp4'}})); }); })
+      return cacheVideo(l,function(pc){ st('بحمّل '+pc+'%'); })
       .then(function(){ busy=false; savingN=null; chg(); paintExtra(l,'اتحفظ على الجهاز'); })
       .catch(function(e){ busy=false; st('فشل الحفظ. جرّب تاني.'); setTimeout(function(){ savingN=null; chg(); },2500); });
     }).catch(function(e){ if(e&&e.message==='login'){ st('سجّل دخول الأول.'); if(S()&&S().login) S().login(); } });
