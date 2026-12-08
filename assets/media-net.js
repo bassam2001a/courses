@@ -19,6 +19,7 @@
   function mv() { return $('mv'); }
   function ytEl() { return $('yt'); }
   function hasCache() { return !!(window.caches); }
+  function ghSize(l) { var b = (window.NET_SIZE || {})[l.n]; if (!b) return ''; var mb = b / 1000000; return (mb >= 10 ? Math.round(mb) : mb.toFixed(1)) + ' ميجا'; }
   function urlOf(l) { var p = V[l.n]; if (!p) return null; return /^https?:/i.test(p) ? p : BASE + p; }
   function key(l) { return '/offline/net/' + l.n; }
   function say(msg) { var f = $('flash'); if (f) { f.textContent = msg; f.hidden = !msg; } }
@@ -236,9 +237,10 @@
       var acts = !has ? '<span class="off-st">الفيديو ده لسه مش مرفوع.</span>'
         : saved ? '<button class="btn" type="button" id="p-del">امسح النسخة المحفوظة</button>'
           : '<button class="btn" type="button" id="p-off">حفظ للأوفلاين</button>';
-      x.innerHTML = chip + acts +
+      var dlb = has ? '<a class="btn primary" id="p-dl" href="' + urlOf(l) + '" download="' + l.n + '.mp4" target="_blank" rel="noopener">تنزيل الفيديو (MP4)' + (ghSize(l) ? ' · ' + ghSize(l) : '') + '</a>' : '';
+      x.innerHTML = chip + acts + dlb +
         (allRun ? '<button class="btn" type="button" id="p-stop">إيقاف الحفظ</button>'
-          : '<button class="btn primary" type="button" id="p-allvid">حفظ كل فيديوهات الكورس أوفلاين</button>') +
+          : '<button class="btn primary" type="button" id="p-allvid">حفظ كل الفيديوهات أوفلاين</button>') +
         '<span class="off-st" id="p-st">' + (msg || (allRun ? lastSt : '')) + '</span>';
       var off = $('p-off'); if (off) off.onclick = function () { savingN = l.n; save(l); };
       var del = $('p-del'); if (del) del.onclick = function () { askRemove(l); };
@@ -333,6 +335,7 @@
     hide: hide,
     active: active,
     hasPdf: hasPdf,
+    ghSize: ghSize,
     openPdf: openPdf,
     toggleSave: toggleSave
   };
