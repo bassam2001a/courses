@@ -6,7 +6,7 @@
    between the study page and the course pages. */
 (function(){
   var path=(location.pathname||'').split('/').pop()||'';
-  if(!/(aplus|network|english)\.html$/.test(path)) return;
+  if(!/(aplus|network|english|offline)\.html$/.test(path)) return;
   var S=window.StudyLog;
   var PK='aplus-pomo-v1';
   var $=function(id){ return document.getElementById(id); };
