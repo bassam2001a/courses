@@ -1,5 +1,41 @@
 /* Network+ video sources.
-   Fill one line per lesson after the files are uploaded: 3:"https://..../net/03.mp4"
-   Absolute URLs work; a relative path is resolved against NET_BASE (the site root by default). */
-window.NET_BASE = '';
-window.NET_VIDEOS = {};
+   One absolute URL per lesson, keyed by the lesson num shown in the UI.
+   Files live in the site repo on branch net-offline under media/net/. */
+window.NET_BASE = "";
+window.NET_VIDEOS = {
+  "مقدمة": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/01.mp4",
+  "01": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/02.mp4",
+  "02": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/03.mp4",
+  "02.1": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/04.mp4",
+  "03": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/05.mp4",
+  "04": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/06.mp4",
+  "04.1": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/07.mp4",
+  "05": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/08.mp4",
+  "06": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/09.mp4",
+  "07": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/10.mp4",
+  "08": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/11.mp4",
+  "09": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/12.mp4",
+  "10": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/13.mp4",
+  "11": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/14.mp4",
+  "12": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/15.mp4",
+  "13": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/16.mp4",
+  "14": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/17.mp4",
+  "15": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/18.mp4",
+  "16": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/19.mp4",
+  "17": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/20.mp4",
+  "18": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/21.mp4",
+  "19": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/22.mp4",
+  "20": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/23.mp4",
+  "20.2": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/24.mp4",
+  "21": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/25.mp4",
+  "22": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/26.mp4",
+  "23": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/27.mp4",
+  "24": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/28.mp4",
+  "25": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/29.mp4",
+  "26": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/30.mp4",
+  "27": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/31.mp4",
+  "28": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/32.mp4",
+  "29": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/33.mp4",
+  "30": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/34.mp4",
+  "31": "https://raw.githubusercontent.com/bassam2001a/courses/net-offline/media/net/35.mp4"
+};
