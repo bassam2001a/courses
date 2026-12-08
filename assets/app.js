@@ -329,4 +329,15 @@
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ملاحظات-كورس-'+COURSE.file+'.txt'; a.click();
   });
   buildSpeed(); paintProgress(); paintResume(); render();
+  /* v98: after a reload or coming back to the tab, reopen the lesson that was open at the same second */
+  (function autoReopen(){
+    try{
+      var id=getLast(); if(!id) return;
+      var l=byId(id); if(!l) return;
+      if(!resume.ts||Date.now()-resume.ts>6*3600*1000) return;
+      if(!(resume.pos[l.id]>0)) return;
+      if(!window.AplusMedia||!AplusMedia.canPlay(l)) return;
+      setTimeout(function(){ if(!(window.AplusMedia&&AplusMedia.active())) play(l); },350);
+    }catch(e){}
+  })();
 })();

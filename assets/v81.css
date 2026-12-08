@@ -291,3 +291,13 @@ html[data-theme=dark] .vt .vt-b.primary{color:#04121c}
   .player-extra.open,.oextra.open{flex-direction:column;align-items:stretch;gap:6px}
   .player-extra.open .btn,.oextra.open .btn{width:100%;text-align:center;justify-content:center}
 }
+
+/* v98: phone/tablet - the open lesson player goes edge to edge (no side gutters) and gets a bit taller */
+@media(max-width:1023px){
+  .wrap:has(>.player:not([hidden]))>.player,
+  .wrap:has(.oplayer:not([hidden])) .oplayer{
+    width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);
+    border-left:0;border-right:0;border-radius:0;box-shadow:none}
+  .wrap:has(>.player:not([hidden]))>.player .frame,
+  .wrap:has(.oplayer:not([hidden])) .oplayer .oframe{border-radius:0}
+}

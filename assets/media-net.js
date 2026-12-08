@@ -19,6 +19,30 @@
   function mv() { return $('mv'); }
   function ytEl() { return $('yt'); }
   function hasCache() { return !!(window.caches); }
+  function S() { return window.AplusSync; }
+  /* same key as A+: one offline code unlocks the device for both courses */
+  var KOK = 'aplus-off-ok-v1';
+  function unlocked() { var s = S(); try { var v = localStorage.getItem(KOK); return !!v && (!s || !s.uid() || v === s.uid() || !s.loggedIn()); } catch (e) { return false; } }
+  function gate() {
+    return new Promise(function (res, rej) {
+      if (unlocked()) { res(); return; }
+      var s = S(); if (!s || !s.loggedIn()) { rej(new Error('login')); return; }
+      var m = document.createElement('div'); m.className = 'mdl';
+      m.innerHTML = '<div class="box"><h3>كود الحفظ الأوفلاين</h3><p>اكتب الكود عشان تفتح وضع الحفظ على الجهاز.</p><input id="off-code" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="الكود"><div class="msg" id="off-msg"></div><div class="acts"><button class="btn primary" id="off-ok" type="button">تأكيد</button><button class="btn" id="off-x" type="button">إلغاء</button></div></div>';
+      document.body.appendChild(m);
+      var inp = m.querySelector('#off-code'), msg = m.querySelector('#off-msg');
+      function close() { m.remove(); }
+      m.querySelector('#off-x').onclick = function () { close(); rej(new Error('cancel')); };
+      function submit() {
+        var code = inp.value.replace(/\D/g, ''); if (!code) { msg.textContent = 'اكتب الكود.'; return; }
+        msg.textContent = '…';
+        s.token().then(function (t) { return fetch(s.url + '/rest/v1/rpc/check_offline_code', { method: 'POST', headers: { apikey: s.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) }); })
+          .then(function (r) { return r.json().then(function (j) { if (r.ok && j === true) { try { localStorage.setItem(KOK, s.uid()); } catch (e) {} close(); res(); } else { msg.textContent = (r.ok ? 'الكود غلط.' : 'مش متفعّل على الحساب ده.'); } }); })
+          .catch(function () { msg.textContent = 'مشكلة في الاتصال.'; });
+      }
+      m.querySelector('#off-ok').onclick = submit; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); }); inp.focus();
+    });
+  }
   function ghSize(l) { var b = (window.NET_SIZE || {})[l.n]; if (!b) return ''; var mb = b / 1000000; return (mb >= 10 ? Math.round(mb) : mb.toFixed(1)) + ' ميجا'; }
   function urlOf(l) { var p = V[l.n]; if (!p) return null; return /^https?:/i.test(p) ? p : BASE + p; }
   function key(l) { return '/offline/net/' + l.n; }
@@ -199,6 +223,15 @@
     if (!hasCache()) { st('المتصفح ده مش بيدعم الحفظ.'); return; }
     var ks = Object.keys(V).map(Number).sort(function (a, b) { return a - b; });
     if (!ks.length) { st('لسه مفيش فيديوهات مربوطة بالدروس.'); return; }
+    /* same as A+: saving everything needs the login and the offline code */
+    gate().then(function () { runSaveAll(ks); })
+      .catch(function (e) {
+        if (e && e.message === 'login') { st('سجّل دخول الأول.'); if (S() && S().login) S().login(); }
+        else if (e && e.message === 'cancel') { st(''); }
+      });
+  }
+
+  function runSaveAll(ks) {
     busy = true; allRun = true; allStop = false;
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (x) { wl = x; }).catch(function () {}); } catch (e) {}
     askPersist();

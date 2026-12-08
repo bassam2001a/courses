@@ -79,10 +79,13 @@
     if(!P.sound) return;
     try{ if(navigator.vibrate) navigator.vibrate(kind==='study'?[320,160,320,160,520]:[200,110,200,110,200,110,420]); }catch(e){}
     var c=ac(); if(!c) return;
-    var notes = kind==='study' ? [659.3,880,1046.5] : [523.3,784,1046.5];
+    /* نغمتين مختلفتين في الاتجاه والطول: نهاية المذاكرة نازلة، نهاية البريك طالعة */
+    var notes, ndur, rep, gap;
+    if(kind==='study'){ notes=[987.8,784,659.3]; ndur=1.35; rep=3; gap=1.5; }
+    else { notes=[523.3,659.3,784,1046.5]; ndur=1.15; rep=3; gap=1.5; }
     var t0=c.currentTime+0.06;
-    for(var r=0;r<3;r++){
-      for(var i=0;i<notes.length;i++){ tone(c,t0+r*1.15+i*0.22,notes[i],0.9,0.3); }
+    for(var r=0;r<rep;r++){
+      for(var i=0;i<notes.length;i++){ tone(c,t0+r*gap+i*0.26,notes[i],ndur,0.3); }
     }
   }
 
