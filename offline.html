@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b6bb5">
+<title>الأوفلاين — مكتبة كورساتي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="assets/theme.js?v=90"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6bb5'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css?v=90">
+<link rel="stylesheet" href="assets/v81.css?v=90">
+<style>
+  .localbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;margin:0 0 12px;border:1px solid rgba(11,107,181,.25);border-radius:14px;background:rgba(11,107,181,.06)}
+  .localbar .lbl{font-weight:700}
+  .localbar select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#111}
+  .localbar .off-st{font-size:.9rem;opacity:.85}
+  .localbar .dir{font-weight:700}
+  .localnote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.05);font-size:.92rem;line-height:1.7}
+  html[data-theme="dark"] .localbar select{background:#1b1f24;color:#eee;border-color:rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="back" href="index.html">→ الرئيسية</a>
+    <h1>الأوفلاين</h1>
+    <p class="sub">شغّل دروس الكورس من فولدر على جهازك، من غير رفع ومن غير نت.</p>
+    <div class="progress">
+      <div class="top"><span id="cnt">خلصت 0 من 0</span><span id="left">باقي 0 درس</span><span id="pct">0%</span></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="mv-chips" id="mv-chips" hidden></div>
+    </div>
+  </header>
+
+  <section class="localbar" aria-label="اختيار الفولدر">
+    <label class="lbl" for="coursesel">الكورس</label>
+    <select id="coursesel">
+      <option value="net">CompTIA Network+</option>
+      <option value="aplus">CompTIA A+</option>
+      <option value="eng">كورس الإنجليزي — طليق</option>
+      <option value="ccna" disabled>CCNA (لسه)</option>
+    </select>
+    <button class="btn primary" id="pick" type="button">اختار فولدر الفيديوهات</button>
+    <input type="file" id="pickfiles" webkitdirectory directory multiple hidden aria-hidden="true" tabindex="-1">
+    <input type="file" id="pickvids" accept="video/*" multiple hidden aria-hidden="true" tabindex="-1">
+    <button class="btn" id="pickv" type="button" hidden>اختار ملفات</button>
+    <span class="off-st" id="locst">مفيش فولدر مختار</span>
+  </section>
+
+  <p class="localnote" id="localnote">الفيديوهات بتتقرا من جهازك مباشرة، مفيش أي رفع. سمّي الملفات بأرقام الدروس: 01.mp4، 02.mp4 … وهكذا. لو المتصفح مش بيدعم اختيار الفولدر، استخدم زرار «اختار ملفات» (أو اسحب الفولدر) وده بيشتغل على فايرفوكس وسفاري كمان.</p>
+
+  <div class="acc" id="acc"></div>
+
+  <div class="resume" id="resume" hidden></div>
+
+  <div class="player" id="player" hidden>
+    <div class="frame"><div id="yt"></div><video id="mv" controls playsinline preload="metadata" hidden></video></div>
+    <div class="player-bar"><b id="p-title"></b><a id="p-open" href="index.html" hidden>افتح على يوتيوب ↗</a></div>
+    <div class="player-extra" id="p-extra"></div>
+    <div class="player-quiz" id="p-quiz"></div>
+  </div>
+
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="دوّر على درس…" aria-label="بحث في الدروس">
+    <div class="chips">
+      <button class="chip" data-f="all" aria-pressed="true" type="button">الكل</button>
+      <button class="chip" data-f="todo" aria-pressed="false" type="button">لسه</button>
+      <button class="chip" data-f="done" aria-pressed="false" type="button">خلصت</button>
+    </div>
+    <button class="btn" id="export" type="button">تصدير الملاحظات</button>
+  </div>
+
+  <div class="flash" id="flash" hidden></div>
+
+  <ol class="lessons" id="list"></ol>
+
+</div>
+<script src="assets/motiv.js?v=90"></script>
+<script src="assets/account.js?v=90"></script>
+<script>
+/* Course table for the offline page. To add CCNA later: add one line here,
+   drop its data file in data/, and remove the disabled option in the select. */
+(function(){
+  var C={
+    aplus:{key:'aplus',title:'CompTIA A+',file:'A+',src:'data/aplus.js'},
+    net:{key:'net',title:'CompTIA Network+',file:'Network+',src:'data/network.js'},
+    eng:{key:'eng',title:'كورس الإنجليزي — طليق',file:'English',src:'data/english.js'}
+  };
+  var key=(new URLSearchParams(location.search)).get('course')||'net';
+  var c=C[key]||C.net;
+  window.OFFLINE_COURSES=C; window.OFFLINE_KEY=key;
+  window.COURSE={key:c.key,title:c.title,file:c.file};
+  document.write('<script src="'+c.src+'?v=90"><\/script>');
+})();
+</script>
+<script src="assets/media-local.js?v=90"></script>
+<script src="assets/app.js?v=90"></script>
+<script src="assets/vtimer.js?v=90"></script>
+<script src="assets/ui.js?v=90"></script>
+</body>
+</html>
