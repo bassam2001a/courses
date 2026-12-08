@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>mobile measure</title>
+<style>body{margin:0;font:12px monospace;background:#222;color:#eee}iframe{border:2px solid #555;display:block;margin:0}</style>
+</head><body>
+<div id="host" style="display:flex;gap:6px;align-items:flex-start"></div>
+<pre id="res"></pre>
+<script>
+var SIZES=[[360,800],[390,844],[412,915]];
+var host=document.getElementById('host');
+var frames=SIZES.map(function(s){
+  var f=document.createElement('iframe');
+  f.width=s[0]; f.height=s[1]; f.src='aplus.html';
+  f.setAttribute('data-w',s[0]); f.setAttribute('data-h',s[1]);
+  host.appendChild(f); return f;
+});
+function measure(f){
+  var W=f.contentWindow, D=f.contentDocument, w=W.innerWidth, out={w:w,h:W.innerHeight,items:{},over:[]};
+  // inject the break notice + the break panel so their CSS is measured even if not currently shown
+  if(!D.querySelector('.brk')){
+    var b=D.createElement('div'); b.className='brk'; b.setAttribute('role','status');
+    b.innerHTML='<span class="brk-t">بقالك 45 دقيقة بتذاكر يا هندسة. خد استراحة 5 دقايق. ذاكرت النهارده 3 ساعات و20 دقيقة.</span><span class="brk-b"><button type="button" class="btn primary" data-a="ok">تمام</button><button type="button" class="btn" data-a="sn">كمّل 10 دقايق</button></span>';
+    D.body.appendChild(b);
+  }
+  if(!D.querySelector('.stb-p')){
+    var p=D.createElement('div'); p.className='stb-p';
+    p.innerHTML='<div class="tp-n">خلص البريك. يلا نكمل</div><div class="tp-c"><input type="number"><span>دقيقة</span></div><div class="tp-a"><button class="btn primary" type="button">ابدأ</button><button class="btn" type="button">إغلاق</button></div>';
+    D.body.appendChild(p);
+  }
+  ['.stb','.vt','.brk','.stb-p'].forEach(function(sel){
+    var e=D.querySelector(sel); if(!e){ out.items[sel]=null; return; }
+    var r=e.getBoundingClientRect(), cs=W.getComputedStyle(e);
+    var anc=e.parentElement, clip=null, n=0;
+    while(anc&&n<12){ var acs=W.getComputedStyle(anc); if(acs.overflowX!=='visible'){ clip=(anc.tagName+'.'+(anc.className||'')).slice(0,40)+' overflowX='+acs.overflowX; break; } anc=anc.parentElement; n++; }
+    out.items[sel]={left:Math.round(r.left),right:Math.round(r.right),w:Math.round(r.width),pos:cs.position,transform:cs.transform,overLeft:Math.max(0,Math.round(-r.left)),overRight:Math.max(0,Math.round(r.right-w)),clipAncestor:clip};
+  });
+  var all=D.querySelectorAll('body *');
+  for(var i=0;i<all.length;i++){
+    var e2=all[i]; if(e2.tagName==='SCRIPT'||e2.tagName==='STYLE') continue;
+    var cs2=W.getComputedStyle(e2); if(cs2.display==='none'||cs2.visibility==='hidden') continue;
+    var r2=e2.getBoundingClientRect(); if(r2.width===0&&r2.height===0) continue;
+    var ol=Math.round(-r2.left), orr=Math.round(r2.right-w);
+    if(ol>1||orr>1){ out.over.push({t:e2.tagName,c:(e2.className||'').toString().slice(0,40),id:e2.id||'',ol:Math.max(0,ol),orr:Math.max(0,orr),pos:cs2.position,w:Math.round(r2.width)}); }
+  }
+  out.over=out.over.slice(0,12);
+  return out;
+}
+function go(){
+  var done=0, res=[];
+  frames.forEach(function(f){
+    f.onload=function(){
+      setTimeout(function(){
+        try{ res.push({vw:+f.getAttribute('data-w'), data:measure(f)}); }
+        catch(e){ res.push({vw:+f.getAttribute('data-w'), error:String(e)}); }
+        if(++done===frames.length){
+          document.getElementById('res').textContent=JSON.stringify(res,null,1);
+          fetch('/result',{method:'POST',body:JSON.stringify(res)});
+        }
+      },2500);
+    };
+    if(f.contentDocument&&f.contentDocument.readyState==='complete') f.onload();
+  });
+}
+go();
+</script>
+</body></html>

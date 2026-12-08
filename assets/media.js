@@ -274,6 +274,10 @@
       var sp=$('p-stop'); if(sp) sp.onclick=function(){ allStop=true; st('بوقّف بعد الملف الحالي…'); };
     });
   }
+  /* mobile: player tools collapse into a menu inside the player card (CSS shows the button only on phones) */
+  (function(){ var tb=document.getElementById('p-tools'); if(!tb) return;
+    tb.addEventListener('click',function(){ var x=document.getElementById('p-extra'); if(!x) return; var o=x.classList.toggle('open'); tb.setAttribute('aria-expanded',o?'true':'false'); tb.textContent=o?'أدوات ▴':'أدوات ▾'; });
+  })();
   function chg(){ try{ window.dispatchEvent(new Event('aplus-offline')); }catch(e){} }
   function st(t){ lastSt=t||''; if(savingN!=null){ try{ window.dispatchEvent(new CustomEvent('aplus-save-st',{detail:{n:savingN,t:lastSt}})); }catch(e){} } var e=$('p-st'); if(e) e.textContent=lastSt; }
   function removeSaved(l){ caches.open(CACHE).then(function(c){ return Promise.all(allKeys(l).map(function(k){ return c.delete(k); })); }).then(function(){ chg(); paintExtra(l,'اتمسحت النسخة المحفوظة.'); }); }

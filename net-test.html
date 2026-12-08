@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Drive fetch + cache test</title></head>
+<body>
+<h1>Drive fetch + Cache API test</h1>
+<p id="s">idle</p>
+<video id="v" controls playsinline style="width:480px"></video>
+<script>
+var ID='1eSVQ-h8vXi8PDf79ebOYuaR14R8f2HVL'; // A+ lesson 56 file on his Drive, used only as a stand-in
+var CACHE='net-test-v1', KEY='/test/'+ID;
+function log(m){ document.getElementById('s').textContent=m; console.log('[t] '+m); }
+async function run(){
+  try{
+    log('fetching from drive...');
+    var t0=Date.now();
+    var r=await fetch('https://drive.usercontent.google.com/download?id='+ID+'&export=download&confirm=t');
+    log('http '+r.status+' type='+(r.headers.get('content-type')||''));
+    var b=await r.blob();
+    log('blob bytes='+b.size+' in '+Math.round((Date.now()-t0)/1000)+'s');
+    var c=await caches.open(CACHE);
+    await c.put(KEY,new Response(b,{headers:{'Content-Type':'video/mp4'}}));
+    var hit=await c.match(KEY);
+    log('cached='+(hit? 'yes':'no')+' cachedBytes='+(hit? (await hit.blob()).size : 0));
+    var u=URL.createObjectURL(await hit.blob());
+    var v=document.getElementById('v');
+    v.src=u;
+    v.addEventListener('loadedmetadata',function(){
+      log('PLAYABLE '+v.videoWidth+'x'+v.videoHeight+' dur='+Math.round(v.duration)+'s');
+    });
+  }catch(e){ log('ERROR '+e.name+': '+e.message); }
+}
+run();
+</script>
+</body></html>
