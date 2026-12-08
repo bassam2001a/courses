@@ -350,3 +350,26 @@ html.fs-on,html.fs-on body{overflow:hidden}
   .player:fullscreen .speed,.player:fullscreen .player-quiz,.player:fullscreen .player-extra{display:none!important}
 }
 @media(max-width:1023px){.p-fs{padding:5px 9px}.p-fs-t{display:none}}
+
+/* v101: rotate control - only inside fullscreen; when the browser refuses a real landscape lock the player itself becomes the landscape screen */
+.p-rot{display:none}
+.player:fullscreen .p-rot,.player.fs-fake .p-rot{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
+.p-rot span[aria-hidden]{font-size:15px;line-height:1}
+@media(max-width:1023px){.p-rot{padding:5px 9px}.p-rot-t{display:none}}
+html.fs-fake,html.fs-fake body{overflow:hidden!important}
+.player.fs-fake{position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;
+  margin:0!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;
+  z-index:2147483000!important;background:#000!important;overflow:hidden!important}
+.player.fs-fake .frame{flex:1 1 auto!important;min-height:0!important;aspect-ratio:auto!important;
+  position:relative!important;top:auto!important;width:100%!important;max-width:none!important;
+  margin:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important}
+.player.fs-fake .player-bar,.player.fs-fake .p-pbar,.player.fs-fake .speed,
+.player.fs-fake .player-extra,.player.fs-fake .player-quiz{flex:0 0 auto!important;background:var(--card)!important}
+.player.fs-fake #mv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;background:#000!important}
+html.fs-rot .player.fs-fake .speed,html.fs-rot .player.fs-fake .player-quiz,
+html.fs-rot .player.fs-fake .player-extra{display:none!important}
+html.fs-rot .player.fs-fake{top:50%!important;left:50%!important;
+  width:100vh!important;height:100vw!important;
+  transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}

@@ -342,6 +342,8 @@
     b.innerHTML='<span aria-hidden="true">\u26F6</span><span class="p-fs-t">تكبير</span>';
     b.addEventListener('click',function(){
       try{
+        var pl=document.getElementById('player');
+        if(pl&&pl.classList.contains('fs-fake')){ setFake(false); return; }
         if(document.fullscreenElement){ if(document.exitFullscreen) document.exitFullscreen(); return; }
         var el=fsTarget(); if(!el) return;
         /* iPhone Safari has no element fullscreen - the video's own player is the way in, and it turns sideways by itself */
@@ -363,13 +365,52 @@
       else if(screen.orientation.unlock){ screen.orientation.unlock(); }
     }catch(e){}
   }
+  /* v101: a rotate control inside fullscreen - ask the phone for landscape, and turn the player itself when the browser says no */
+  function isLandscape(){ return window.innerWidth>window.innerHeight; }
+  function setFake(on){
+    var pl=document.getElementById('player'), root=document.documentElement;
+    if(!pl) return;
+    pl.classList.toggle('fs-fake',on); root.classList.toggle('fs-fake',on);
+    if(!on) root.classList.remove('fs-rot');
+  }
+  function applyRot(on){
+    var root=document.documentElement, pl=document.getElementById('player');
+    if(!on){
+      root.classList.remove('fs-rot');
+      try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+      return;
+    }
+    var asked=false;
+    try{ if(screen.orientation&&screen.orientation.lock){ asked=true; screen.orientation.lock('landscape').catch(function(){}); } }catch(e){}
+    /* if the screen really turned, nothing else to do; if it did not, the player becomes the landscape screen itself */
+    setTimeout(function(){
+      if(isLandscape()) return;
+      if(document.fullscreenElement){ try{ document.exitFullscreen(); }catch(e){} }
+      setFake(true); root.classList.add('fs-rot');
+    }, asked?450:0);
+  }
+  function toggleRot(){
+    var root=document.documentElement;
+    if(root.classList.contains('fs-rot')||isLandscape()){ applyRot(false); return; }
+    applyRot(true);
+  }
+  function buildRot(){
+    var bar=document.querySelector('.player-bar .pb-r'); if(!bar||document.getElementById('p-rot')) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='btn p-rot'; b.id='p-rot'; b.setAttribute('aria-label','تدوير الفيديو');
+    b.innerHTML='<span aria-hidden="true">\u21BB</span><span class="p-rot-t">تدوير</span>';
+    b.addEventListener('click',function(){ try{ toggleRot(); }catch(e){} });
+    bar.insertBefore(b, bar.firstChild);
+  }
   document.addEventListener('fullscreenchange',function(){
     var el=document.fullscreenElement, on=!!el;
     document.documentElement.classList.toggle('fs-on',on);
+    if(!on && !document.documentElement.classList.contains('fs-fake')) document.documentElement.classList.remove('fs-rot');
     lockLandscape(on);
     if(on){ var v=document.getElementById('mv'); if(v&&el&&(el===v||(el.contains&&el.contains(v)))){ try{ v.play(); }catch(e){} } }
   });
   buildFs();
+  buildRot();
   buildSpeed(); paintProgress(); paintResume(); render();
   /* v99: a fresh load never opens a lesson by itself; the resume box above the list is the only way back */
 })();
