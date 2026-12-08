@@ -1,6 +1,6 @@
 /* v81 — shared chrome: top bar, bottom nav, study log helpers */
 (function(){
-  var VER='v90';
+  var VER='v92';
   var ICONS={
     home:'<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
     cpu:'<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>',
@@ -34,7 +34,12 @@
     manual:function(d){ return (loadLog().days[d||dayKey()]|0); },
     add:function(sec){ var o=loadLog(), d=dayKey(); o.days[d]=(o.days[d]|0)+Math.max(0,Math.round(sec)); saveLog(o); },
     addSession:function(s){ var o=loadLog(); o.sessions=o.sessions||[]; o.sessions.push(s); if(o.sessions.length>400) o.sessions=o.sessions.slice(-400); saveLog(o); },
-    total:function(d){ d=d||dayKey(); return this.manual(d)+(d===dayKey()?videoToday():0); },
+    total:function(d){
+      d=d||dayKey();
+      var syn=(window.StudySync&&window.StudySync.serverTotal)?window.StudySync.serverTotal(d):null;
+      if(syn!=null) return syn;
+      return this.manual(d)+(d===dayKey()?videoToday():0);
+    },
     goal:function(){ try{ var g=+localStorage.getItem(GK); if(g>0) return g; }catch(e){} return 120; },
     setGoal:function(m){ try{ localStorage.setItem(GK,String(m)); }catch(e){} },
     raw:loadLog,
@@ -94,4 +99,5 @@
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
   document.addEventListener('DOMContentLoaded',function(){ setTimeout(homeStats,600); });
+  window.addEventListener('study-sync',homeStats);
 })();

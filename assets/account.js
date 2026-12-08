@@ -7,6 +7,11 @@
   try{ meta=JSON.parse(localStorage.getItem(KS)||'null')||meta; }catch(e){}
   var saveMeta=function(){ try{localStorage.setItem(KS,JSON.stringify(meta));}catch(e){} };
   var $=function(id){ return document.getElementById(id); };
+  /* a password-recovery link can land on any page; hand it to reset.html */
+  try{
+    var hsh=String(location.hash||'').replace(/^#/,'');
+    if(/(^|&)type=recovery(&|$)/.test(hsh) && !/reset\.html$/.test(location.pathname)){ location.replace('reset.html#'+hsh); return; }
+  }catch(e){}
   function rd(k){ try{ return JSON.parse(localStorage.getItem(LK[k])||'null'); }catch(e){ return null; } }
   function wr(k,v){ try{ localStorage.setItem(LK[k],JSON.stringify(v)); }catch(e){} }
   function rdS(){ try{ return JSON.parse(localStorage.getItem('aplus-streak-v1')||'null'); }catch(e){ return null; } }
@@ -101,6 +106,31 @@
   window.addEventListener('pagehide',flush);
   document.addEventListener('visibilitychange',function(){ if(document.hidden) flush(); else if(sess&&!meta.dirty) sync(false); });
 
+  function recover(email){
+    email=String(email||'').trim().toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return Promise.reject(new Error('اكتب إيميل صحيح.'));
+    var back=location.origin+location.pathname.replace(/[^/]*$/,'')+'reset.html';
+    return api('/auth/v1/recover?redirect_to='+encodeURIComponent(back),{method:'POST',body:JSON.stringify({email:email})});
+  }
+  function forgot(m){
+    var sheet=m.querySelector('.sheet'); if(!sheet) return;
+    sheet.innerHTML='<h2>استرجاع الباسورد</h2>'+
+      '<label class="f"><span>الإيميل اللي سجلت بيه</span><input id="rc-id" type="email" inputmode="email" autocomplete="email" dir="ltr"></label>'+
+      '<p class="err" id="rc-err" hidden></p>'+
+      '<p class="hint2">هيوصلك لينك على الإيميل تختار منه باسورد جديد. لو حسابك مسجل برقم موبايل من غير إيميل، مفيش استرجاع.</p>'+
+      '<div class="acts"><button class="btn primary" type="button" id="rc-go">ابعت اللينك</button><button class="btn" type="button" id="rc-back">رجوع</button></div>';
+    var id=sheet.querySelector('#rc-id'), err=sheet.querySelector('#rc-err'), go=sheet.querySelector('#rc-go');
+    sheet.querySelector('#rc-back').onclick=function(){ m.remove(); openModal(); };
+    go.onclick=function(){
+      err.hidden=true; go.disabled=true;
+      recover(id.value).then(function(){
+        sheet.innerHTML='<h2>اتبعث</h2><p class="hint2">لو الإيميل ده مسجل عندنا، هيوصلك لينك لاختيار باسورد جديد. بص في الإنبوكس والسبام كمان.</p><div class="acts"><button class="btn primary" type="button" id="rc-ok">تمام</button></div>';
+        sheet.querySelector('#rc-ok').onclick=function(){ m.remove(); };
+      }).catch(function(e){ err.textContent=nice(e.message); err.hidden=false; go.disabled=false; });
+    };
+    id.focus();
+  }
+
   function auth(kind,id,pw,mode){
     var email=toEmail(kind,id), body=JSON.stringify({email:email,password:pw});
     var p= mode==='signup' ? api('/auth/v1/signup',{method:'POST',body:body}) : api('/auth/v1/token?grant_type=password',{method:'POST',body:body});
@@ -121,7 +151,8 @@
       bar.innerHTML='<span class="acc-who">حسابك: <b dir="ltr">'+(sess.label||'')+'</b></span><span class="acc-st" id="acc-status"></span><button class="btn" type="button" id="acc-out">خروج</button>';
       $('acc-out').onclick=function(){ if(confirm('تسجّل خروج؟ التقدم محفوظ على حسابك وهيرجع لما تدخل تاني.')) logout(); };
     } else {
-      bar.innerHTML='<span class="acc-who">سجّل حساب عشان تقدمك يتحفظ ويتزامن بين الموبايل واللابتوب.</span><button class="btn primary" type="button" id="acc-in">دخول / حساب جديد</button>';
+      var copy=(document.body&&document.body.getAttribute('data-acc-copy'))||'سجّل حساب عشان تقدمك يتحفظ ويتزامن بين الموبايل واللابتوب.';
+      bar.innerHTML='<span class="acc-who">'+copy+'</span><button class="btn primary" type="button" id="acc-in">دخول / حساب جديد</button>';
       $('acc-in').onclick=openModal;
     }
   }
@@ -132,8 +163,8 @@
       '<label class="f"><span id="lb-id">الإيميل</span><input id="in-id" type="email" inputmode="email" autocomplete="username" dir="ltr"></label>'+
       '<label class="f"><span>الباسورد (6 على الأقل)</span><input id="in-pw" type="password" autocomplete="current-password" dir="ltr"></label>'+
       '<p class="err" id="in-err" hidden></p>'+
-      '<div class="acts"><button class="btn primary" type="button" id="b-login">دخول</button><button class="btn" type="button" id="b-signup">حساب جديد</button><button class="btn" type="button" id="b-x">إلغاء</button></div>'+
-      '<p class="hint2">من غير كود SMS. لو نسيت الباسورد مفيش استرجاع، فاحفظه. تقدمك الحالي على الجهاز ده هيتنقل لحسابك أول ما تدخل.</p></div>';
+      '<div class="acts"><button class="btn primary" type="button" id="b-login">دخول</button><button class="btn" type="button" id="b-signup">حساب جديد</button><button class="btn" type="button" id="b-forgot">نسيت الباسورد؟</button><button class="btn" type="button" id="b-x">إلغاء</button></div>'+
+      '<p class="hint2">من غير كود SMS. لو نسيت الباسورد: الاسترجاع بالإيميل، يعني الحساب لازم يبقى بإيميل (حساب رقم الموبايل مفيش له استرجاع). تقدمك الحالي على الجهاز ده هيتنقل لحسابك أول ما تدخل.</p></div>';
     document.body.appendChild(m);
     var kind='email', idI=m.querySelector('#in-id'), pwI=m.querySelector('#in-pw'), err=m.querySelector('#in-err');
     Array.prototype.forEach.call(m.querySelectorAll('.tabs button'),function(b){ b.onclick=function(){ kind=b.getAttribute('data-k'); Array.prototype.forEach.call(m.querySelectorAll('.tabs button'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); }); m.querySelector('#lb-id').textContent= kind==='phone'?'رقم الموبايل':'الإيميل'; idI.type= kind==='phone'?'tel':'email'; idI.inputMode= kind==='phone'?'tel':'email'; idI.value=''; }; });
@@ -145,12 +176,13 @@
     }
     m.querySelector('#b-login').onclick=function(){ go('login'); };
     m.querySelector('#b-signup').onclick=function(){ go('signup'); };
+    m.querySelector('#b-forgot').onclick=function(){ forgot(m); };
     m.querySelector('#b-x').onclick=function(){ m.remove(); };
     m.addEventListener('click',function(e){ if(e.target===m) m.remove(); });
     idI.focus();
   }
 
-  window.AplusSync={dirty:dirty,token:token,url:URL_,key:KEY,uid:function(){return sess&&sess.uid||null;},loggedIn:function(){return !!sess;},login:function(){ if(typeof openModal==='function') openModal(); }};
+  window.AplusSync={dirty:dirty,token:token,url:URL_,key:KEY,uid:function(){return sess&&sess.uid||null;},loggedIn:function(){return !!sess;},recover:recover,login:function(){ if(typeof openModal==='function') openModal(); }};
   document.addEventListener('DOMContentLoaded',function(){ paint(); if(sess) sync(false); });
   if(document.readyState!=='loading'){ paint(); if(sess) sync(false); }
 })();

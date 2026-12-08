@@ -13,13 +13,15 @@
 <link rel="stylesheet" href="assets/styles.css?v=90">
 <link rel="stylesheet" href="assets/v81.css?v=90">
 </head>
-<body>
+<body data-acc-copy="سجّل حساب عشان وقت مذاكرتك يتحفظ ويتزامن بين الموبايل واللابتوب.">
 <div class="wrap">
   <header class="bar">
     <a class="back" href="index.html">→ الرئيسية</a>
     <h1>وقت المذاكرة</h1>
-    <p class="sub">عدّاد لوقت مذاكرتك، هدف يومي، ومتابعة آخر أسبوع — وكله بيتحفظ على جهازك.</p>
+    <p class="sub">عدّاد لوقت مذاكرتك، هدف يومي، ومتابعة آخر أسبوع — ووقتك بيتحفظ على حسابك ويتزامن بين أجهزتك.</p>
   </header>
+
+  <div class="acc" id="acc"></div>
 
   <section class="card study-hero">
     <div class="ring-wrap">
@@ -38,6 +40,7 @@
       <span>دقيقة</span>
     </div>
     <p class="hint" id="today-line"></p>
+    <p class="hint" id="sync-line"></p>
   </section>
 
   <section class="card timer-card">
@@ -85,11 +88,13 @@
     <div class="data-st" id="st" role="status"></div>
   </section>
 
-  <footer>الوقت بيتحسب على الجهاز ده بس. مفيش حسابات ولا سيرفر.</footer>
+  <footer>وقتك بيتحفظ على حسابك ويتزامن على كل الأجهزة. من غير حساب، بيتحفظ على الجهاز ده بس.</footer>
 </div>
 <script src="assets/motiv.js?v=90"></script>
-<script src="assets/ui.js?v=90"></script>
+<script src="assets/ui.js?v=92"></script>
+<script src="assets/account.js?v=92"></script>
 <script src="assets/study.js?v=90"></script>
+<script src="assets/study-sync.js?v=92"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
 </body>
 </html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b6bb5">
+<title>باسورد جديد — مكتبة كورساتي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="assets/theme.js?v=90"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6bb5'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css?v=90">
+<link rel="stylesheet" href="assets/v81.css?v=90">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="back" href="index.html">→ الرئيسية</a>
+    <h1>باسورد جديد</h1>
+    <p class="sub">اختار باسورد جديد لحسابك، وبعدها سجّل دخول بيه.</p>
+  </header>
+
+  <section class="card" id="card">
+    <p class="hint" id="msg">بنجهّز اللينك…</p>
+    <div id="form" hidden>
+      <label class="f"><span>الباسورد الجديد (6 على الأقل)</span><input id="pw" type="password" autocomplete="new-password" dir="ltr"></label>
+      <label class="f"><span>اكتبه تاني</span><input id="pw2" type="password" autocomplete="new-password" dir="ltr"></label>
+      <p class="err" id="err" hidden></p>
+      <div class="acts"><button class="btn primary" type="button" id="go">حفظ الباسورد</button></div>
+    </div>
+    <div class="acts" id="done" hidden><a class="btn primary" href="study.html">روح لوقت المذاكرة</a><a class="btn" href="index.html">الرئيسية</a></div>
+  </section>
+
+  <footer>لو اللينك ده مش شغال، ارجع لصفحة الحساب واطلب لينك جديد.</footer>
+</div>
+<script>
+(function(){
+  var URL_='https://xqqpvkqewtckstmasxog.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhxcXB2a3Fld3Rja3N0bWFzeG9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NTE2NTgsImV4cCI6MjExMTMyNzY1OH0.y52_JcGbll23y-QCn04P7WI-Jm1xmzCY7ZvSvMgZJ54';
+  var $=function(id){ return document.getElementById(id); };
+  var msg=$('msg'), form=$('form'), err=$('err'), done=$('done');
+  var p={};
+  String(location.hash||'').replace(/^#/,'').split('&').forEach(function(kv){
+    var i=kv.indexOf('='); if(i>0){ try{ p[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1)); }catch(e){ p[kv.slice(0,i)]=kv.slice(i+1); } }
+  });
+  function show(t){ msg.textContent=t; msg.hidden=false; }
+  function nice(m){
+    m=String(m||'');
+    if(/expired|invalid|token/i.test(m)) return 'اللينك انتهت صلاحيته. اطلب لينك جديد من صفحة الحساب.';
+    if(/at least|weak|short|6/i.test(m)) return 'الباسورد لازم يكون 6 حروف أو أرقام على الأقل.';
+    if(/network|fetch|failed/i.test(m)) return 'مفيش اتصال بالنت دلوقتي.';
+    return m||'حصل خطأ.';
+  }
+  if(p.error_description||p.error){ show('اللينك مش صالح: '+String(p.error_description||p.error)); return; }
+  var tok=p.access_token||'';
+  if(!tok){ show('اللينك مش كامل. اطلب لينك جديد من صفحة الحساب.'); return; }
+  msg.hidden=true; form.hidden=false;
+
+  $('go').onclick=function(){
+    var a=$('pw').value, b=$('pw2').value, btn=$('go');
+    err.hidden=true;
+    if(a.length<6){ err.textContent='الباسورد لازم يكون 6 على الأقل.'; err.hidden=false; return; }
+    if(a!==b){ err.textContent='الباسوردين مش زي بعض.'; err.hidden=false; return; }
+    btn.disabled=true;
+    fetch(URL_+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({password:a})})
+      .then(function(r){ return r.text().then(function(t){ var j=null; try{ j=t?JSON.parse(t):null; }catch(e){} if(!r.ok){ throw new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status)); } return j; }); })
+      .then(function(){
+        try{ history.replaceState(null,'',location.pathname); }catch(e){}
+        form.hidden=true; show('تم. الباسورد اتغيّر — سجّل دخول بالباسورد الجديد.'); done.hidden=false;
+      })
+      .catch(function(e){ err.textContent=nice(e.message); err.hidden=false; btn.disabled=false; });
+  };
+})();
+</script>
+</body>
+</html>

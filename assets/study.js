@@ -226,6 +226,7 @@
   }
   if(goalIn) goalIn.onchange=function(){ var v=Math.max(10,Math.min(720,parseInt(goalIn.value,10)||120)); S.setGoal(v); goalIn.value=v; render(); st('الهدف اليومي بقى '+v+' دقيقة.'); };
   document.addEventListener('visibilitychange',function(){ if(!document.hidden){ loop(); paint(); } });
+  window.addEventListener('study-sync',function(){ render(); paint(); });
   window.addEventListener('pagehide',function(){ if(P.mode==='run') P.left=leftSec(); saveP(); });
 
   /* ---------- catch up after the tab was closed / asleep ---------- */
