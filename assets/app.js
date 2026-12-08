@@ -328,6 +328,48 @@
     var blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ملاحظات-كورس-'+COURSE.file+'.txt'; a.click();
   });
+  /* v100: fullscreen — the picture fills the screen, and on a phone the page asks for landscape */
+  function fsTarget(){
+    var v=document.getElementById('mv');
+    if(v && !v.hidden) return document.getElementById('player')||v;
+    var y=document.getElementById('yt'); var ifr=y&&y.querySelector('iframe');
+    return ifr||document.getElementById('player')||v;
+  }
+  function buildFs(){
+    var bar=document.querySelector('.player-bar .pb-r'); if(!bar||document.getElementById('p-fs')) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='btn p-fs'; b.id='p-fs'; b.setAttribute('aria-label','تكبير الفيديو');
+    b.innerHTML='<span aria-hidden="true">\u26F6</span><span class="p-fs-t">تكبير</span>';
+    b.addEventListener('click',function(){
+      try{
+        if(document.fullscreenElement){ if(document.exitFullscreen) document.exitFullscreen(); return; }
+        var el=fsTarget(); if(!el) return;
+        /* iPhone Safari has no element fullscreen - the video's own player is the way in, and it turns sideways by itself */
+        if(!el.requestFullscreen && !el.webkitRequestFullscreen){
+          var vv=document.getElementById('mv');
+          if(vv && vv.webkitEnterFullscreen){ vv.webkitEnterFullscreen(); return; }
+        }
+        var pr=el.requestFullscreen? el.requestFullscreen({navigationUI:'hide'}) : null;
+        if(pr&&pr.catch) pr.catch(function(){ try{ el.requestFullscreen(); }catch(e){} });
+        if(!pr && el.webkitRequestFullscreen){ el.webkitRequestFullscreen(); }
+      }catch(e){}
+    });
+    bar.insertBefore(b, bar.firstChild);
+  }
+  function lockLandscape(on){
+    try{
+      if(!screen.orientation) return;
+      if(on){ if(screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }
+      else if(screen.orientation.unlock){ screen.orientation.unlock(); }
+    }catch(e){}
+  }
+  document.addEventListener('fullscreenchange',function(){
+    var el=document.fullscreenElement, on=!!el;
+    document.documentElement.classList.toggle('fs-on',on);
+    lockLandscape(on);
+    if(on){ var v=document.getElementById('mv'); if(v&&el&&(el===v||(el.contains&&el.contains(v)))){ try{ v.play(); }catch(e){} } }
+  });
+  buildFs();
   buildSpeed(); paintProgress(); paintResume(); render();
   /* v99: a fresh load never opens a lesson by itself; the resume box above the list is the only way back */
 })();

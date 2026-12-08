@@ -172,17 +172,25 @@
   function clock2(s){ s=Math.max(0,Math.floor(s||0)); var m=Math.floor(s/60), h=Math.floor(m/60); m=m%60; var ss=s%60; function p(x){ return (x<10?'0':'')+x; } return h?(h+':'+p(m)+':'+p(ss)):(m+':'+p(ss)); }
   function frameEl(){ return document.querySelector('.frame')||(mv()&&mv().parentNode)||null; }
   function dropBar(){ var b=$('p-pbar'); if(b) b.remove(); }
+  function paintParts(){
+    var e=$('p-parts'); if(!e) return;
+    e.textContent = (pst&&pst.p&&pst.p.length>1)? ('الجزء '+(pst.i+1)+' من '+pst.p.length) : '';
+  }
   function buildBar(){
     dropBar(); var f=frameEl(); if(!f||!pst) return;
     var d=document.createElement('div'); d.id='p-pbar'; d.className='p-pbar';
-    d.innerHTML='<input type="range" id="p-seek" min="0" max="1000" step="1" value="0" aria-label="موضع الفيديو"><span class="p-time" id="p-time">0:00 / 0:00</span>';
-    f.appendChild(d);
+    d.setAttribute('role','group'); d.setAttribute('aria-label','تقدم الدرس كله');
+    d.innerHTML='<span class="p-parts" id="p-parts"></span><input type="range" id="p-seek" min="0" max="1000" step="1" value="0" aria-label="موضع الدرس كله"><span class="p-time" id="p-time">0:00 / 0:00</span>';
+    if(f.parentNode&&f.parentNode.classList.contains('player')){ f.insertAdjacentElement('afterend',d); }
+    else if(f.parentNode){ f.parentNode.insertBefore(d,f.nextSibling); }
+    else { f.appendChild(d); }
+    paintParts();
     var r=d.querySelector('#p-seek');    r.addEventListener('input',function(){ d.setAttribute('data-drag','1'); });
     r.addEventListener('change',function(){ d.removeAttribute('data-drag'); var total=pst?pst.off[pst.off.length-1]:0; jumpTo((+r.value/1000)*total); });
     paintBar();
   }
   function paintBar(){
-    if(!pst) return; var bar=$('p-pbar'); if(!bar) return;
+    if(!pst) return; var bar=$('p-pbar'); if(!bar) return; paintParts();
     var r=$('p-seek'), tEl=$('p-time'); if(!r||!tEl) return;
     var total=pst.off[pst.off.length-1], a=absolute();
     if(!bar.getAttribute('data-drag')) r.value=String(Math.round(total?(a/total)*1000:0));
@@ -199,7 +207,7 @@
   }
   function loadPart(i,local){
     var v=mv(); if(!v||!pst) return;
-    pst.i=i;
+    pst.i=i; paintParts();
     v.src=pst.urls[i]||ghPartUrl(pst.l,i);
     var once=function(){ v.removeEventListener('loadedmetadata',once); if(local>0){ try{ v.currentTime=local; }catch(e){} } var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); paintBar(); };
     v.addEventListener('loadedmetadata',once);
@@ -259,6 +267,43 @@
       });
     });
   }
+  /* v100: the download button asks for a code first. This is a speed bump, not protection:
+     the file itself lives at a public URL, so anyone who reads the page source can still fetch it. */
+  var DLK='aplus-dl-ok-v1', DLH='2085917571';
+  function dlHash(v){ var h=5381, i; v=String(v||'').replace(/\s/g,''); for(i=0;i<v.length;i++){ h=((h*33)^v.charCodeAt(i))>>>0; } return String(h>>>0); }
+  function dlOk(){ try{ return localStorage.getItem(DLK)==='1'; }catch(e){ return false; } }
+  function dlUnlock(){ try{ localStorage.setItem(DLK,'1'); }catch(e){} }
+  function askDl(cb){
+    var m=document.createElement('div'); m.className='mdl';
+    m.innerHTML='<div class="box" role="dialog" aria-modal="true"><h3>تحميل الفيديو</h3>'+
+      '<p>اكتب رمز التحميل عشان التنزيل يبدأ. بعد أول مرة هيفتح على الجهاز ده لوحده.</p>'+
+      '<input id="dl-code" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="الرمز" dir="ltr">'+
+      '<div class="msg" id="dl-msg"></div>'+
+      '<div class="acts"><button class="btn primary" id="dl-ok" type="button">تحميل</button><button class="btn" id="dl-x" type="button">إلغاء</button></div></div>';
+    document.body.appendChild(m);
+    var inp=m.querySelector('#dl-code'), msg=m.querySelector('#dl-msg'), okb=m.querySelector('#dl-ok');
+    function close(){ m.remove(); }
+    m.querySelector('#dl-x').onclick=close;
+    m.addEventListener('click',function(e){ if(e.target===m) close(); });
+    function submit(){
+      var v=inp.value; if(!v){ msg.textContent='اكتب الرمز.'; inp.focus(); return; }
+      if(dlHash(v)!==DLH){ msg.textContent='الرمز غلط. جرّب تاني.'; inp.value=''; inp.focus(); return; }
+      dlUnlock(); close(); cb();
+    }
+    okb.onclick=submit;
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter') submit(); });
+    inp.focus();
+  }
+  function wireDl(root){
+    var as=root.querySelectorAll('a[id^="p-dl"]');
+    Array.prototype.forEach.call(as,function(a){
+      a.addEventListener('click',function(ev){
+        if(dlOk()) return;
+        ev.preventDefault();
+        askDl(function(){ a.click(); });
+      });
+    });
+  }
   function paintExtra(l,msg){
     var x=$('p-extra'); if(!x) return;
     isSaved(l).then(function(saved){
@@ -268,6 +313,7 @@
       else if(gh(l)){ dl='<a class="btn primary" id="p-dl" href="'+gh(l)+'" download="'+l.n+'.mp4" target="_blank" rel="noopener">تنزيل الفيديو (MP4)'+(ghSize(l)?' · '+ghSize(l):'')+'</a>'; }
       x.innerHTML='<button class="btn" type="button" id="p-off">'+(saved?'محفوظ أوفلاين (مسح)':'حفظ للأوفلاين')+'</button>'+dl+(P[l.n]?'<button class="btn" type="button" id="p-pdf">ملخص PDF</button>':'')+(allRun?'<button class="btn" type="button" id="p-stop">إيقاف الحفظ</button>':'<button class="btn primary" type="button" id="p-allvid">حفظ كل الفيديوهات أوفلاين</button><button class="btn primary" type="button" id="p-allpdf">حفظ كل الملخصات (PDF) أوفلاين</button>')+'<span class="off-st" id="p-st">'+(msg||(allRun?lastSt:''))+'</span>';
       $('p-off').onclick=function(){ saved?removeSaved(l):saveOffline(l); };
+      wireDl(x);
       var pb=$('p-pdf'); if(pb) pb.onclick=function(){ openPdf(l); };
       var ap=$('p-allpdf'); if(ap) ap.onclick=function(){ saveAll('p'); };
       var aa=$('p-allvid'); if(aa) aa.onclick=function(){ saveAll('v'); };
