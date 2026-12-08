@@ -302,14 +302,14 @@
   function saveOffline(l){
     if(busy) return; savingN=l.n;
     if(!hasCache()){ st('المتصفح ده مش بيدعم الحفظ.'); return; }
-    var open=(gh(l)||parts(l))?Promise.resolve():gate();
+    var open=gate(); /* every lesson, GitHub-hosted or not, needs the offline code */
     open.then(function(){
       busy=true; st('بحمّل…');
       if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
       return cacheVideo(l,function(pc){ st('بحمّل '+pc+'%'); })
       .then(function(){ busy=false; savingN=null; chg(); paintExtra(l,'اتحفظ على الجهاز'); })
       .catch(function(e){ busy=false; st('فشل الحفظ. جرّب تاني.'); setTimeout(function(){ savingN=null; chg(); },2500); });
-    }).catch(function(e){ if(e&&e.message==='login'){ st('سجّل دخول الأول.'); if(S()&&S().login) S().login(); } });
+    }).catch(function(e){ if(e&&e.message==='login'){ st('سجّل دخول الأول.'); if(S()&&S().login) S().login(); } else if(e&&e.message==='cancel'){ savingN=null; st(''); } });
   }
   window.addEventListener('pagehide',flushPos);
   window.addEventListener('offline',function(){ say('انت أوفلاين. الموقع والاختبارات والتقدم شغالين، والفيديوهات والملخصات المحفوظة بس هي اللي تفتح.'); });

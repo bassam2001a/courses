@@ -190,6 +190,18 @@
     if (busy) return;
     if (!hasCache()) { st('المتصفح ده مش بيدعم الحفظ.'); return; }
     if (!urlOf(l)) { st('الدرس ده لسه مفيش له فيديو أوفلاين.'); return; }
+    /* one lesson needs the same login + offline code as saving everything */
+    savingN = l.n;
+    gate().then(function () { doSave(l); })
+      .catch(function (e) {
+        savingN = null;
+        if (e && e.message === 'login') { st('سجّل دخول الأول.'); if (S() && S().login) S().login(); }
+        else if (e && e.message === 'cancel') { st(''); }
+      });
+  }
+
+  function doSave(l) {
+    if (busy) return;
     busy = true; savingN = l.n; st('بحمّل…');
     askPersist();
     verifyAndStore(l, st)

@@ -159,6 +159,21 @@
     if (u) return '<img src="' + u + '" alt="" loading="lazy">';
     return '<span class="tph">' + (it.file ? '...' : '—') + '</span>';
   }
+  /* v99: a fresh load never opens a file by itself; this bar is the only way back */
+  function paintResumeBar() {
+    var old = document.getElementById('off-resume'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (!resume.ts || Date.now() - resume.ts > 6 * 3600 * 1000) return;
+    var idx = -1, best = 0;
+    for (var i = 0; i < items.length; i++) { var p = resume.pos[items[i].id] || 0; if (p > best) { best = p; idx = i; } }
+    if (idx < 0 || best <= 0) return;
+    var it = items[idx];
+    var bar = document.createElement('div'); bar.id = 'off-resume'; bar.className = 'oresume';
+    bar.innerHTML = '<div><b>كمّل من فين وقفت</b><br><span dir="ltr">' + esc(it.name) + '</span> — ' + clock(best) + '</div><button class="btn primary" type="button">كمّل من ' + clock(best) + '</button>';
+    bar.querySelector('button').onclick = function () { play(idx); };
+    var host = (el.list && el.list.parentNode) ? el.list.parentNode : document.body;
+    host.insertBefore(bar, el.list || null);
+  }
+
   function render() {
     if (!el.list) return;
     el.list.innerHTML = '';
@@ -185,7 +200,9 @@
       el.list.appendChild(li);
     });
     observeRows();
+    paintResumeBar();
   }
+
   function paintRow(i) {
     var li = el.list && el.list.children[i], it = items[i];
     if (!li || !it) return;

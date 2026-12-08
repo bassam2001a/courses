@@ -1,6 +1,6 @@
 /* v81 — shared chrome: top bar, bottom nav, study log helpers */
 (function(){
-  var VER='v98';
+  var VER='v99';
   var ICONS={
     home:'<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
     cpu:'<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>',

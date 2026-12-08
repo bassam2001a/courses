@@ -301,3 +301,6 @@ html[data-theme=dark] .vt .vt-b.primary{color:#04121c}
   .wrap:has(>.player:not([hidden]))>.player .frame,
   .wrap:has(.oplayer:not([hidden])) .oplayer .oframe{border-radius:0}
 }
+
+/* v99: offline resume bar (same idea as the A+/Network+ resume box) */
+.oresume{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
