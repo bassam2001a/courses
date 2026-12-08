@@ -1,19 +1,21 @@
 (function(){
   var V=window.APLUS_VIDEOS||{}, P=window.APLUS_PDFS||{};
+  var GH=window.APLUS_GH||{}, GHB=window.APLUS_GH_BASE||'';
+  function gh(l){ return GH[l.n]?GHB+GH[l.n]:null; }
   var CACHE='aplus-vid-v1', KOK='aplus-off-ok-v1';
   var allRun=false, allStop=false, lastSt='', cur=null, blobUrl=null, act=false, lastSave=0, hooks=null, busy=false;
   function S(){ return window.AplusSync; }
   function $(id){ return document.getElementById(id); }
   function mv(){ return $('mv'); }
   function ytEl(){ return document.getElementById('yt'); }
-  function key(l){ return '/offline/'+V[l.n]; }
+  function key(l){ return '/offline/'+(GH[l.n]?('gh/'+GH[l.n]):V[l.n]); }
   function unlocked(){ var s=S(); try{ var v=localStorage.getItem(KOK); return !!v && (!s||!s.uid()||v===s.uid()||!s.loggedIn()); }catch(e){ return false; } }
   function hasCache(){ return !!(window.caches); }
   function getSaved(l){
-    if(!hasCache()||!V[l.n]) return Promise.resolve(null);
+    if(!hasCache()||!(V[l.n]||GH[l.n])) return Promise.resolve(null);
     return caches.open(CACHE).then(function(c){ return c.match(key(l)); }).then(function(r){ return r?r.blob():null; }).catch(function(){ return null; });
   }
-  function isSaved(l){ if(!hasCache()||!V[l.n]) return Promise.resolve(false); return caches.open(CACHE).then(function(c){ return c.match(key(l)); }).then(function(r){ return !!r; }).catch(function(){ return false; }); }
+  function isSaved(l){ if(!hasCache()||!(V[l.n]||GH[l.n])) return Promise.resolve(false); return caches.open(CACHE).then(function(c){ return c.match(key(l)); }).then(function(r){ return !!r; }).catch(function(){ return false; }); }
   function sign(path){
     var s=S(); if(!s||!s.loggedIn()) return Promise.reject(new Error('login'));
     if(path.indexOf('2:')===0){
@@ -25,7 +27,7 @@
       return fetch(s.url+'/storage/v1/object/sign/videos/'+path,{method:'POST',headers:{apikey:s.key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:21600})});
     }).then(function(r){ return r.json().then(function(j){ if(!r.ok||!j.signedURL){ var e=new Error((j&&(j.message||j.error))||('HTTP '+r.status)); e.status=r.status; throw e; } return s.url+'/storage/v1'+j.signedURL; }); });
   }
-  function canPlay(l){ if(!V[l.n]) return false; var s=S(); return !!(s&&s.loggedIn()) || (unlocked()&&hasCache()); }
+  function canPlay(l){ if(GH[l.n]) return true; if(!V[l.n]) return false; var s=S(); return !!(s&&s.loggedIn()) || (unlocked()&&hasCache()); }
   function hasPdf(l){ return !!P[l.n]; }
   function say(msg){ var f=$('flash'); if(f){ f.textContent=msg; f.hidden=!msg; } }
   function pkey(l){ return '/offline/pdf/'+P[l.n]; }
@@ -72,7 +74,7 @@
   }
 
   function fetchVideoBlob(l,onp){
-    return sign(V[l.n]).then(function(u){ return fetch(u); }).then(function(r){
+    return (gh(l)?Promise.resolve(gh(l)):sign(V[l.n])).then(function(u){ return fetch(u); }).then(function(r){
       if(!r.ok){ var e=new Error('HTTP '+r.status); e.status=r.status; throw e; }
       var tot=+r.headers.get('content-length')||0, got=0, parts=[], rd=r.body&&r.body.getReader?r.body.getReader():null;
       if(!rd) return r.blob();
@@ -118,7 +120,7 @@
 
   function savedStatus(){
     var out={v:{},p:{},hv:{},hp:{}};
-    Object.keys(V).forEach(function(n){ out.hv[n]=1; }); Object.keys(P).forEach(function(n){ out.hp[n]=1; });
+    Object.keys(V).forEach(function(n){ out.hv[n]=1; }); Object.keys(GH).forEach(function(n){ out.hv[n]=1; }); Object.keys(P).forEach(function(n){ out.hp[n]=1; });
     if(!hasCache()) return Promise.resolve(out);
     return caches.open(CACHE).then(function(c){
       var jobs=[]; Object.keys(V).forEach(function(n){ jobs.push(c.match(key({n:+n})).then(function(r){ if(r) out.v[n]=1; })); });
@@ -153,7 +155,8 @@
     v.onerror=function(){ if(!act) return; say('الفيديو مش بيشتغل. تأكد من النت أو افتحه على يوتيوب.'); };
     paintExtra(l);
     getSaved(l).then(function(b){
-      if(b&&unlocked()){ blobUrl=URL.createObjectURL(b); go(blobUrl); return; }
+      if(b){ if(GH[l.n]||unlocked()){ blobUrl=URL.createObjectURL(b); go(blobUrl); return; } }
+      var ghu=gh(l); if(ghu){ go(ghu); return; }
       return sign(V[l.n]).then(go).catch(function(e){
         say(e.status===400||e.status===403||e.status===404?'الحساب ده مش متفعّل للفيديوهات الخاصة. افتح الدرس على يوتيوب.':'مقدرتش أحمّل الفيديو. افتحه على يوتيوب أو جرّب تاني.');
       });
@@ -163,7 +166,7 @@
     var x=$('p-extra'); if(!x) return;
     isSaved(l).then(function(saved){
       if(!cur||cur!==l) return;
-      x.innerHTML='<button class="btn" type="button" id="p-off">'+(saved?'محفوظ أوفلاين (مسح)':'حفظ للأوفلاين')+'</button>'+(P[l.n]?'<button class="btn" type="button" id="p-pdf">ملخص PDF</button>':'')+(allRun?'<button class="btn" type="button" id="p-stop">إيقاف الحفظ</button>':'<button class="btn primary" type="button" id="p-allvid">حفظ كل الفيديوهات أوفلاين</button><button class="btn primary" type="button" id="p-allpdf">حفظ كل الملخصات (PDF) أوفلاين</button>')+'<span class="off-st" id="p-st">'+(msg||(allRun?lastSt:''))+'</span>';
+      x.innerHTML='<button class="btn" type="button" id="p-off">'+(saved?'محفوظ أوفلاين (مسح)':'حفظ للأوفلاين')+'</button>'+(gh(l)?'<a class="btn primary" id="p-dl" href="'+gh(l)+'" download="'+l.n+'.mp4" target="_blank" rel="noopener">تنزيل الفيديو (MP4)</a>':'')+(P[l.n]?'<button class="btn" type="button" id="p-pdf">ملخص PDF</button>':'')+(allRun?'<button class="btn" type="button" id="p-stop">إيقاف الحفظ</button>':'<button class="btn primary" type="button" id="p-allvid">حفظ كل الفيديوهات أوفلاين</button><button class="btn primary" type="button" id="p-allpdf">حفظ كل الملخصات (PDF) أوفلاين</button>')+'<span class="off-st" id="p-st">'+(msg||(allRun?lastSt:''))+'</span>';
       $('p-off').onclick=function(){ saved?removeSaved(l):saveOffline(l); };
       var pb=$('p-pdf'); if(pb) pb.onclick=function(){ openPdf(l); };
       var ap=$('p-allpdf'); if(ap) ap.onclick=function(){ saveAll('p'); };
@@ -199,10 +202,11 @@
   function saveOffline(l){
     if(busy) return; savingN=l.n;
     if(!hasCache()){ st('المتصفح ده مش بيدعم الحفظ.'); return; }
-    gate().then(function(){
+    var open=gh(l)?Promise.resolve():gate();
+    open.then(function(){
       busy=true; st('بحمّل…');
       if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
-      return sign(V[l.n]).then(function(u){ return fetch(u); }).then(function(r){
+      return (gh(l)?Promise.resolve(gh(l)):sign(V[l.n])).then(function(u){ return fetch(u); }).then(function(r){
         if(!r.ok) throw new Error('HTTP '+r.status);
         var tot=+r.headers.get('content-length')||0, got=0, parts=[], rd=r.body&&r.body.getReader?r.body.getReader():null;
         if(!rd) return r.blob();
