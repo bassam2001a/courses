@@ -12,6 +12,26 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6bb5'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/styles.css?v=90">
 <link rel="stylesheet" href="assets/v81.css?v=90">
+<style>
+  .sec{margin-top:28px}
+  .sec:first-of-type{margin-top:8px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+  .sec-head h2{font-size:16px;margin:0;font-weight:800}
+  .sec-head .hint{font-size:12px;color:var(--muted)}
+  .sec .grid{margin-top:0}
+  .card .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(127,127,127,.16);color:inherit;white-space:nowrap}
+  .pill.ok{background:var(--accent-soft);color:var(--accent)}
+  .pill.yt{background:#fdf1e3;color:var(--warn)}
+  .pill.new{background:var(--accent);color:#fff}
+  html[data-theme="dark"] .pill.yt{background:rgba(240,180,90,.16);color:#f0b45a}
+  @media(max-width:420px){
+    .card{padding:16px;gap:12px}
+    .icon{width:40px;height:40px;flex:0 0 40px;border-radius:11px}
+    .card h2{font-size:16px}
+    .card p{font-size:13px}
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -28,76 +48,114 @@
 
   <div id="install-box" hidden></div>
 
-  <main class="grid">
-    <a class="card" href="aplus.html">
-      <span class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-      </span>
-      <div>
-        <h2><span dir="ltr">CompTIA A+</span></h2>
-        <p>كورس سامح رمضان — 56 درس بالترتيب، مع تتبع التقدم والملاحظات.</p>
-        <span class="tag on">متاح</span>
+  <main>
+    <section class="sec" aria-labelledby="sec-courses">
+      <div class="sec-head">
+        <h2 id="sec-courses">الكورسات</h2>
+        <span class="hint">اضغط على أي كورس تبدأ منه</span>
       </div>
-    </a>
+      <div class="grid">
 
+        <a class="card" href="aplus.html">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </span>
+          <div>
+            <h2><span dir="ltr">CompTIA A+</span></h2>
+            <p>كورس سامح رمضان — الدروس بالترتيب، مع تتبع التقدم والملاحظات والاختبارات.</p>
+            <div class="meta">
+              <span class="pill">56 درس</span>
+              <span class="pill ok">أوفلاين متاح</span>
+            </div>
+          </div>
+        </a>
 
-    <a class="card" href="controlexa.html">
-      <span class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9v6M12 8v8M16 10v4"/></svg>
-      </span>
-      <div>
-        <h2>دورة الكلاسيك كنترول</h2>
-        <p>كورسك على قناتك ControlexaEG — شرح مكونات لوحة التحكم.</p>
-        <span class="tag on">متاح</span>
+        <a class="card" href="network.html">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>
+          </span>
+          <div>
+            <h2><span dir="ltr">CompTIA Network+</span></h2>
+            <p>كورس سامح رمضان — الدروس بالترتيب، مع تتبع التقدم والملاحظات.</p>
+            <div class="meta">
+              <span class="pill">35 درس</span>
+              <span class="pill ok">أوفلاين متاح</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="card" href="english.html">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>
+          </span>
+          <div>
+            <h2>كورس الإنجليزي</h2>
+            <p>كورس إبراهيم عادل على قناة طليق — الدروس بالترتيب من المبتدئ للمتقدم.</p>
+            <div class="meta">
+              <span class="pill">139 درس</span>
+              <span class="pill yt">يوتيوب بس</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="card" href="controlexa.html">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10M9 9l3 3 3-3"/></svg>
+          </span>
+          <div>
+            <h2>دورة الكلاسيك كنترول</h2>
+            <p>دروس التحكم الآلي بالترتيب، مع نفس تتبع التقدم.</p>
+            <div class="meta">
+              <span class="pill yt">يوتيوب بس</span>
+            </div>
+          </div>
+        </a>
+
       </div>
-    </a>
+    </section>
 
-
-
-    <a class="card" href="network.html">
-      <span class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>
-      </span>
-      <div>
-        <h2><span dir="ltr">CompTIA Network+</span></h2>
-        <p>كورس سامح رمضان — 35 درس بالترتيب، مع تتبع التقدم والملاحظات.</p>
-        <span class="tag on">متاح</span>
+    <section class="sec" aria-labelledby="sec-offline">
+      <div class="sec-head">
+        <h2 id="sec-offline">الأوفلاين</h2>
+        <span class="hint">من فولدر على جهازك، من غير رفع ومن غير نت</span>
       </div>
-    </a>
-
-    <a class="card" href="english.html">
-      <span class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>
-      </span>
-      <div>
-        <h2>كورس الإنجليزي</h2>
-        <p>كورس إبراهيم عادل على قناة طليق — 139 درس بالترتيب.</p>
-        <span class="tag on">متاح</span>
+      <div class="grid">
+        <a class="card" href="offline.html">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 11l5 3-5 3z"/></svg>
+          </span>
+          <div>
+            <h2>الأوفلاين</h2>
+            <p>اختار فولدر الفيديوهات اللي على جهازك، والموقع يشغّل الدروس من الملفات نفسها — بنفس التقدم والملاحظات.</p>
+            <div class="meta">
+              <span class="pill ok">A+ · Network+ · الإنجليزي</span>
+              <span class="pill new">جديد</span>
+            </div>
+          </div>
+        </a>
       </div>
-    </a>
+    </section>
 
-    <a class="card" href="offline.html">
-      <span class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 11l5 3-5 3z"/></svg>
-      </span>
-      <div>
-        <h2>الأوفلاين</h2>
-        <p>شغّل دروس أي كورس من فولدر على جهازك، من غير رفع ومن غير نت — بنفس التقدم والملاحظات.</p>
-        <span class="tag on">جديد</span>
+    <section class="sec" aria-labelledby="sec-tools">
+      <div class="sec-head">
+        <h2 id="sec-tools">أدوات</h2>
+        <span class="hint">حاجات بتساعدك تكمّل</span>
       </div>
-    </a>
-
-    <a class="card" href="study.html">
-      <span class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-      </span>
-      <div>
-        <h2>وقت المذاكرة</h2>
-        <p>عدّاد لوقت مذاكرتك، هدف يومي بحلقة تقدّم، ومتابعة آخر أسبوع — مع تصدير واسترجاع للبيانات.</p>
-        <span class="tag on">جديد</span>
+      <div class="grid">
+        <a class="card" href="study.html">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+          </span>
+          <div>
+            <h2>وقت المذاكرة</h2>
+            <p>عدّاد لوقت مذاكرتك، هدف يومي بحلقة تقدّم، ومتابعة آخر أسبوع — مع تصدير واسترجاع للبيانات.</p>
+            <div class="meta">
+              <span class="pill">عدّاد + هدف يومي</span>
+            </div>
+          </div>
+        </a>
       </div>
-    </a>
-
+    </section>
   </main>
 </div>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
