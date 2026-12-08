@@ -237,6 +237,7 @@
     if (list && window.MutationObserver) {
       new MutationObserver(function () { paintChips(); }).observe(list, { childList: true, subtree: true });
     }
+    setTimeout(paintChips, 300); setTimeout(paintChips, 1200); setTimeout(paintChips, 2500);
     restore();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
