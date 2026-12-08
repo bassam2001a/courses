@@ -1,4 +1,4 @@
-/* v96 - phone: lesson tools fold into one "tools" menu inside the player card (A+, Network+, Offline).
+/* v97 - phone: lesson tools fold into one "tools" menu inside the player card (A+, Network+, Offline).
    The button (.p-tools) names its target with aria-controls; CSS shows the button only on phones. */
 (function(){
   function wire(tb){
