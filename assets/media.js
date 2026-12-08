@@ -2,6 +2,7 @@
   var V=window.APLUS_VIDEOS||{}, P=window.APLUS_PDFS||{};
   var GH=window.APLUS_GH||{}, GHB=window.APLUS_GH_BASE||'';
   function gh(l){ return GH[l.n]?GHB+GH[l.n]:null; }
+  function ghSize(l){ var b=(window.APLUS_GH_SIZE||{})[l.n]; if(!b) return ''; var mb=b/1000000; return (mb>=10?Math.round(mb):mb.toFixed(1))+' ميجا'; }
   var CACHE='aplus-vid-v1', KOK='aplus-off-ok-v1';
   var allRun=false, allStop=false, lastSt='', cur=null, blobUrl=null, act=false, lastSave=0, hooks=null, busy=false;
   function S(){ return window.AplusSync; }
@@ -166,7 +167,7 @@
     var x=$('p-extra'); if(!x) return;
     isSaved(l).then(function(saved){
       if(!cur||cur!==l) return;
-      x.innerHTML='<button class="btn" type="button" id="p-off">'+(saved?'محفوظ أوفلاين (مسح)':'حفظ للأوفلاين')+'</button>'+(gh(l)?'<a class="btn primary" id="p-dl" href="'+gh(l)+'" download="'+l.n+'.mp4" target="_blank" rel="noopener">تنزيل الفيديو (MP4)</a>':'')+(P[l.n]?'<button class="btn" type="button" id="p-pdf">ملخص PDF</button>':'')+(allRun?'<button class="btn" type="button" id="p-stop">إيقاف الحفظ</button>':'<button class="btn primary" type="button" id="p-allvid">حفظ كل الفيديوهات أوفلاين</button><button class="btn primary" type="button" id="p-allpdf">حفظ كل الملخصات (PDF) أوفلاين</button>')+'<span class="off-st" id="p-st">'+(msg||(allRun?lastSt:''))+'</span>';
+      x.innerHTML='<button class="btn" type="button" id="p-off">'+(saved?'محفوظ أوفلاين (مسح)':'حفظ للأوفلاين')+'</button>'+(gh(l)?'<a class="btn primary" id="p-dl" href="'+gh(l)+'" download="'+l.n+'.mp4" target="_blank" rel="noopener">تنزيل الفيديو (MP4)'+(ghSize(l)?' · '+ghSize(l):'')+'</a>':'')+(P[l.n]?'<button class="btn" type="button" id="p-pdf">ملخص PDF</button>':'')+(allRun?'<button class="btn" type="button" id="p-stop">إيقاف الحفظ</button>':'<button class="btn primary" type="button" id="p-allvid">حفظ كل الفيديوهات أوفلاين</button><button class="btn primary" type="button" id="p-allpdf">حفظ كل الملخصات (PDF) أوفلاين</button>')+'<span class="off-st" id="p-st">'+(msg||(allRun?lastSt:''))+'</span>';
       $('p-off').onclick=function(){ saved?removeSaved(l):saveOffline(l); };
       var pb=$('p-pdf'); if(pb) pb.onclick=function(){ openPdf(l); };
       var ap=$('p-allpdf'); if(ap) ap.onclick=function(){ saveAll('p'); };
@@ -219,5 +220,5 @@
   window.addEventListener('pagehide',flushPos);
   window.addEventListener('offline',function(){ say('انت أوفلاين. الموقع والاختبارات والتقدم شغالين، والفيديوهات والملخصات المحفوظة بس هي اللي تفتح.'); });
   window.addEventListener('online',function(){ say(''); });
-  window.AplusMedia={savedStatus:savedStatus,canPlay:canPlay,play:play,hide:hide,active:active,hasPdf:hasPdf,openPdf:openPdf,toggleSave:toggleSave};
+  window.AplusMedia={savedStatus:savedStatus,canPlay:canPlay,play:play,hide:hide,active:active,hasPdf:hasPdf,openPdf:openPdf,toggleSave:toggleSave,ghSize:ghSize};
 })();

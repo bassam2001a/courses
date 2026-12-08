@@ -238,7 +238,7 @@
             '<a class="ttl" dir="'+(/^[A-Za-z0-9]/.test(cleanTitle(l))?'ltr':'rtl')+'" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+l.id+'">'+esc(cleanTitle(l))+'</a>'+
             '</div>'+
             '<div class="meta">'+
-              '<span class="dur">'+fmt(l.dur)+'</span>'+((resume.pos[l.id]>0)?'<button class="resume-btn" type="button">كمّل من '+clock(resume.pos[l.id])+'</button>':'')+
+              '<span class="dur">'+fmt(l.dur)+'</span>'+(function(){var z=(window.AplusMedia&&AplusMedia.ghSize)?AplusMedia.ghSize(l):'';return z?'<span class="sz">'+z+'</span>':'';})()+((resume.pos[l.id]>0)?'<button class="resume-btn" type="button">كمّل من '+clock(resume.pos[l.id])+'</button>':'')+
               '<button class="note-btn'+(hasNote?' has':'')+'" type="button">ملاحظة</button>'+
               ((window.AplusMedia&&AplusMedia.hasPdf(l))?'<button class="pdf-btn" type="button">PDF</button>':'')+
               '<button type="button" class="ob ob-v" data-k="v"></button>'+((window.AplusMedia&&AplusMedia.hasPdf(l))?'<span class="ob ob-p" data-k="p"></span>':'')+
