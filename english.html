@@ -32,7 +32,7 @@
 
   <div class="player" id="player" hidden>
     <div class="frame"><div id="yt"></div><video id="mv" controls playsinline preload="metadata" hidden></video></div>
-    <div class="player-bar"><b id="p-title"></b><a id="p-open" href="https://www.youtube.com" target="_blank" rel="noopener">افتح على يوتيوب ↗</a></div>
+    <div class="player-bar"><b id="p-title"></b><span class="pb-r"><button type="button" class="p-tools" id="p-tools" aria-expanded="false" aria-controls="p-extra" hidden>أدوات ▾</button><a id="p-open" href="https://www.youtube.com" target="_blank" rel="noopener">افتح على يوتيوب ↗</a></span></div>
     <div class="player-extra" id="p-extra"></div>
     <div class="player-quiz" id="p-quiz"></div>
   </div>
@@ -61,5 +61,6 @@
 <script src="assets/vtimer.js?v=96"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
 <script src="assets/ui.js?v=96"></script>
+<script src="assets/tools-menu.js?v=96"></script>
 </body>
 </html>

@@ -3,6 +3,10 @@
 (function(){
   function wire(tb){
     var id=tb.getAttribute('aria-controls'); if(!id) return;
+    var tgt=document.getElementById(id);
+    function sync(){ var has=!!(tgt&&tgt.children.length); tb.hidden=!has; if(!has&&tgt){ tgt.classList.remove('open'); tb.setAttribute('aria-expanded','false'); tb.textContent='\u0623\u062f\u0648\u0627\u062a \u25be'; } }
+    if(tgt&&window.MutationObserver) new MutationObserver(sync).observe(tgt,{childList:true});
+    sync();
     tb.addEventListener('click',function(){
       var x=document.getElementById(id); if(!x) return;
       var o=x.classList.toggle('open');

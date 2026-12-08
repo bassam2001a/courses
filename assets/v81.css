@@ -283,6 +283,7 @@ html[data-theme=dark] .vt .vt-b.primary{color:#04121c}
 
 /* v95: phone - lesson tools (offline save, download, PDF) fold into a menu inside the player card */
 .pb-r{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.p-tools[hidden]{display:none!important}
 .p-tools{display:none;font:inherit;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap}
 @media(max-width:1023px){
   .p-tools{display:inline-flex;align-items:center}
