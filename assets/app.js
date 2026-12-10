@@ -335,6 +335,20 @@
     var y=document.getElementById('yt'); var ifr=y&&y.querySelector('iframe');
     return ifr||document.getElementById('player')||v;
   }
+  /* v102: a phone gets landscape with one press — the laptop is left exactly as it is.
+     The test is the same 1024px breakpoint the stylesheet uses, so a 1280px laptop never enters this path. */
+  function isPhone(){ return window.innerWidth<1024; }
+  function autoRotate(){
+    if(!isPhone()) return;
+    setTimeout(function(){
+      try{
+        if(!document.fullscreenElement) return;   /* fullscreen never started: nothing to turn */
+        if(isLandscape()) return;                 /* the phone already turned by itself */
+        if(document.exitFullscreen){ try{ document.exitFullscreen(); }catch(e){} }
+        setFake(true); document.documentElement.classList.add('fs-rot');
+      }catch(e){}
+    },700);
+  }
   function buildFs(){
     var bar=document.querySelector('.player-bar .pb-r'); if(!bar||document.getElementById('p-fs')) return;
     var b=document.createElement('button');
@@ -354,6 +368,7 @@
         var pr=el.requestFullscreen? el.requestFullscreen({navigationUI:'hide'}) : null;
         if(pr&&pr.catch) pr.catch(function(){ try{ el.requestFullscreen(); }catch(e){} });
         if(!pr && el.webkitRequestFullscreen){ el.webkitRequestFullscreen(); }
+        autoRotate();
       }catch(e){}
     });
     bar.insertBefore(b, bar.firstChild);
