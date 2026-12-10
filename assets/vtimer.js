@@ -215,7 +215,11 @@
   function onPlay(){
     unlock();
     if(P.mode==='run'){ if(P.phase==='study' && P.src!=='video'){ P.src='video'; save(); } return; }
-    if(P.phase==='break') return;         /* the break keeps its own countdown */
+    if(P.phase==='break'){
+      /* v102: a break left paused is resumed by playing the lesson instead of freezing forever */
+      if(P.mode==='pause'){ P.left=Math.max(1,P.left); P.endsAt=Date.now()+P.left*1000; P.mode='run'; save(); paint(); ensureTick(); }
+      return;
+    }
     P.src='video'; startRun();
   }
   function onStop(){
@@ -274,9 +278,15 @@
   /* ---------- boot ---------- */
   function boot(){
     load(); build();
-    /* a video-linked session must not keep running after the page was left with the video off */
-    if(P.mode==='run' && P.src==='video' && !isPlaying()){ P.left=leftSec(); P.mode='pause'; save(); }
-    if(P.mode==='run' && Date.now()>=P.endsAt){ finish(); }
+    /* v102: a session that ran out while the page was closed ends quietly — no ring, no toast, no break.
+       Only a session that expires while the video is actually playing starts the break. */
+    var stale=(P.endsAt>0 && Date.now()>=P.endsAt) || (P.mode==='pause' && P.left<=0);
+    if(stale){
+      P.phase='study'; P.left=P.study*60; P.endsAt=0; P.mode='idle'; save();
+    } else if(P.mode==='run' && P.src==='video' && !isPlaying()){
+      /* a video-linked session must not keep running after the page was left with the video off */
+      P.left=leftSec(); P.mode='pause'; save();
+    }
     paint(); ensureTick();
     document.addEventListener('visibilitychange',function(){ if(!document.hidden){ loop(); } });
     window.addEventListener('pagehide',function(){ if(P.mode==='run') P.left=leftSec(); save(); });
