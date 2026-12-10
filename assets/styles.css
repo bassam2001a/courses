@@ -277,3 +277,29 @@ button.ob{font-family:inherit;cursor:default;color:inherit;background:none}
 button.ob.act{cursor:pointer}
 button.ob.act.off{background:var(--accent-soft);color:var(--accent);border-color:#c3e3f3;font-weight:700}
 button.ob:disabled{opacity:1}
+
+/* v103: laptop - the page itself stops scrolling: the video stays put and only the lesson list scrolls */
+@media(min-width:1024px){
+  body:has(>.wrap>.player:not([hidden])){overflow:hidden}
+  .wrap:has(>.player:not([hidden])){height:calc(100vh - var(--top-h,56px));overflow:hidden}
+  /* compact course header while a lesson is open */
+  .wrap:has(>.player:not([hidden]))>header.bar{padding-top:8px;padding-bottom:4px}
+  .wrap:has(>.player:not([hidden]))>header.bar h1{font-size:22px;margin:0}
+  .wrap:has(>.player:not([hidden]))>header.bar .sub{display:none}
+  .wrap:has(>.player:not([hidden]))>header.bar .back{margin-bottom:2px}
+  .wrap:has(>.player:not([hidden]))>header.bar .progress{margin-top:8px;padding:10px 14px}
+  .wrap:has(>.player:not([hidden]))>header.bar .progress .top{font-size:12.5px}
+  .wrap:has(>.player:not([hidden]))>.resume{display:none}
+  .wrap:has(>.player:not([hidden]))>.toolbar{margin:8px 0 10px}
+  /* the list column owns the scrolling */
+  .wrap:has(>.player:not([hidden]))>.lessons{
+    min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;
+    align-self:stretch;padding-inline-end:6px;
+  }
+  /* the video column never grows past the screen */
+  .wrap:has(>.player:not([hidden]))>.player{
+    margin-top:0;align-self:stretch;min-height:0;max-height:none;
+    overflow-y:auto;overscroll-behavior:contain;
+  }
+  .wrap:has(>.player:not([hidden]))>.player .frame{position:sticky;top:0;z-index:2}
+}
