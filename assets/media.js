@@ -85,29 +85,36 @@
     }).catch(function(e){ busy=false; if(e&&e.message==='login'){ st('سجّل دخول الأول.'); if(S()&&S().login) S().login(); } });
   }
 
-  function grab(url,onp){
+  /* v102: the file goes straight from the network into offline storage instead of being held in memory first,
+     so an 80 MB lesson is written in one pass and a phone does not need room for two copies of it. */
+  function grabInto(url,k,onp){
     return fetch(url).then(function(r){
       if(!r.ok){ var e=new Error('HTTP '+r.status); e.status=r.status; throw e; }
-      var tot=+r.headers.get('content-length')||0, got=0, chunks=[], rd=r.body&&r.body.getReader?r.body.getReader():null;
-      if(!rd) return r.blob();
-      return (function pump(){ return rd.read().then(function(x){ if(x.done) return new Blob(chunks,{type:'video/mp4'}); chunks.push(x.value); got+=x.value.length; if(tot&&onp) onp(got,tot); return pump(); }); })();
+      var tot=+r.headers.get('content-length')||0, got=0, t0=Date.now();
+      function prog(n){ got=n; if(onp) onp(got,tot,Date.now()-t0); }
+      var body=r.body;
+      if(body && window.TransformStream && body.pipeThrough){
+        var ts=new TransformStream({transform:function(chunk,ctl){ prog(got+chunk.byteLength); ctl.enqueue(chunk); }});
+        var out=new Response(body.pipeThrough(ts),{headers:{'Content-Type':'video/mp4'}});
+        return caches.open(CACHE).then(function(c){ return c.put(new Request(k),out); });
+      }
+      return r.blob().then(function(b){ prog(b.size); return caches.open(CACHE).then(function(c){ return c.put(new Request(k),new Response(b,{headers:{'Content-Type':'video/mp4'}})); }); });
     });
   }
   function cacheVideo(l,onp){
     var p=parts(l);
     if(!p){
-      return (gh(l)?Promise.resolve(gh(l)):sign(V[l.n])).then(function(u){ return grab(u,function(g,t){ if(onp) onp(Math.round(g*100/t)); }); })
-        .then(function(b){ return caches.open(CACHE).then(function(c){ return c.put(key(l),new Response(b,{headers:{'Content-Type':'video/mp4'}})); }); });
+      return (gh(l)?Promise.resolve(gh(l)):sign(V[l.n])).then(function(u){
+        return grabInto(u,key(l),function(g,t,ms){ if(onp) onp(Math.round(g*100/t),g,t,ms); });
+      });
     }
     var totalB=0; for(var k=0;k<p.length;k++) totalB+=p[k][1]||0;
     var doneB=0, i=0;
     function next(){
       if(i>=p.length) return Promise.resolve();
       var idx=i;
-      return grab(GHB+p[idx][0],function(g){ if(onp&&totalB) onp(Math.round((doneB+g)*100/totalB)); }).then(function(b){
-        doneB+=b.size;
-        return caches.open(CACHE).then(function(c){ return c.put(keyAt(l,idx),new Response(b,{headers:{'Content-Type':'video/mp4'}})); });
-      }).then(function(){ i++; return next(); });
+      return grabInto(GHB+p[idx][0],keyAt(l,idx),function(g,t,ms){ if(onp&&totalB) onp(Math.round((doneB+g)*100/totalB),doneB+g,totalB,ms); })
+        .then(function(){ doneB+=p[idx][1]||0; i++; return next(); });
     }
     return next();
   }
@@ -130,7 +137,7 @@
         return chk.then(function(have){
           if(have){ done++; skipped++; return; }
           st('بحمّل '+label+' ('+(done+fail+1)+' من '+total+')…');
-          var job=isV?cacheVideo(l,function(pc){ st('بحمّل '+label+' '+pc+'% ('+(done+fail+1)+' من '+total+')'); }):fetchPdf(l);
+          var job=isV?cacheVideo(l,function(pc,got,tot,ms){ st('بحمّل '+label+' '+pc+'% ('+(done+fail+1)+' من '+total+')'+(speedTxt(got,tot,ms)?' · '+speedTxt(got,tot,ms):'')); }):fetchPdf(l);
           return job.then(function(){ done++; }).catch(function(e){
             if(e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||''))){ full=true; return; }
             fail++;
@@ -320,6 +327,15 @@
       var sp=$('p-stop'); if(sp) sp.onclick=function(){ allStop=true; st('بوقّف بعد الملف الحالي…'); };
     });
   }
+  /* v102: the save line shows how fast it is going and how much is left */
+  function speedTxt(got,tot,ms){
+    if(!got||!ms) return '';
+    var v=(got/1048576)/(ms/1000); if(!isFinite(v)||v<=0) return '';
+    var out=v>=1? (v.toFixed(1)+' ميجا/ث') : (Math.round(v*1024)+' ك.ب/ث');
+    if(tot&&tot>got){ var left=((tot-got)/1048576)/v; out+=' · باقي '+(left>=60? Math.round(left/60)+' دقيقة' : Math.max(1,Math.round(left))+' ثانية'); }
+    return out;
+  }
+  function saveTxt(pc,got,tot,ms){ var sp=speedTxt(got,tot,ms); return 'بحمّل '+pc+'%'+(sp?' · '+sp:''); }
   function chg(){ try{ window.dispatchEvent(new Event('aplus-offline')); }catch(e){} }
   function st(t){ lastSt=t||''; if(savingN!=null){ try{ window.dispatchEvent(new CustomEvent('aplus-save-st',{detail:{n:savingN,t:lastSt}})); }catch(e){} } var e=$('p-st'); if(e) e.textContent=lastSt; }
   function removeSaved(l){ caches.open(CACHE).then(function(c){ return Promise.all(allKeys(l).map(function(k){ return c.delete(k); })); }).then(function(){ chg(); paintExtra(l,'اتمسحت النسخة المحفوظة.'); }); }
@@ -352,7 +368,7 @@
     open.then(function(){
       busy=true; st('بحمّل…');
       if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
-      return cacheVideo(l,function(pc){ st('بحمّل '+pc+'%'); })
+      return cacheVideo(l,function(pc,got,tot,ms){ st(saveTxt(pc,got,tot,ms)); })
       .then(function(){ busy=false; savingN=null; chg(); paintExtra(l,'اتحفظ على الجهاز'); })
       .catch(function(e){ busy=false; st('فشل الحفظ. جرّب تاني.'); setTimeout(function(){ savingN=null; chg(); },2500); });
     }).catch(function(e){ if(e&&e.message==='login'){ st('سجّل دخول الأول.'); if(S()&&S().login) S().login(); } else if(e&&e.message==='cancel'){ savingN=null; st(''); } });
