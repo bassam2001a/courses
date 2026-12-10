@@ -95,6 +95,8 @@
   function fs(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
   function bshow(){
     if(bnode||!document.body) return;
+    /* v102: shown once means consumed — closing the page with the banner up can't make it come back on the next open */
+    bs.acc=0; bs.pend=false; bsave();
     var nm=Math.random()<.4?' يا هندسة':'';
     bnode=document.createElement('div'); bnode.className='brk'; bnode.setAttribute('role','status');
     bnode.innerHTML='<span class="brk-t"></span><span class="brk-b"><button type="button" class="btn primary" data-a="ok">تمام</button><button type="button" class="btn" data-a="sn">كمّل 10 دقايق</button></span>';
@@ -106,6 +108,8 @@
   }
   function btick(){
     bload(); var pl=window.AplusIsPlaying&&window.AplusIsPlaying(), now=Date.now();
+    /* v102: the 45-minute total counts continuous study only — a gap of more than 5 minutes starts it over */
+    if(bs.last && now-bs.last>GAP*1000){ bs.acc=0; bs.pend=false; }
     if(pl){ bs.acc+=5; bs.last=now; sadd(5); }
     var onBreak=!!(tend&&!tdone);
     if(onBreak){ if(bnode){ bnode.remove(); bnode=null; } }
