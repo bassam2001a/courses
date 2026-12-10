@@ -356,11 +356,20 @@
   /* v102: a phone gets landscape with one press — the laptop is left exactly as it is.
      The test is the same 1024px breakpoint the stylesheet uses, so a 1280px laptop never enters this path. */
   function isPhone(){ return window.innerWidth<1024; }
+  /* v104: the player fills the screen even when the browser refuses real fullscreen (iOS Safari, cross-origin frames) */
+  function fakeFull(){
+    try{
+      var pl=document.getElementById('player'); if(!pl) return;
+      setFake(true);
+      document.documentElement.classList.add('fs-on');
+      if(!isLandscape()) document.documentElement.classList.add('fs-rot');
+    }catch(e){}
+  }
   function autoRotate(){
     if(!isPhone()) return;
     setTimeout(function(){
       try{
-        if(!document.fullscreenElement) return;   /* fullscreen never started: nothing to turn */
+        if(!document.fullscreenElement){ fakeFull(); return; }  /* fullscreen never started: take the screen anyway */
         if(isLandscape()) return;                 /* the phone already turned by itself */
         if(document.exitFullscreen){ try{ document.exitFullscreen(); }catch(e){} }
         setFake(true); document.documentElement.classList.add('fs-rot');
@@ -384,8 +393,9 @@
           if(vv && vv.webkitEnterFullscreen){ vv.webkitEnterFullscreen(); return; }
         }
         var pr=el.requestFullscreen? el.requestFullscreen({navigationUI:'hide'}) : null;
-        if(pr&&pr.catch) pr.catch(function(){ try{ el.requestFullscreen(); }catch(e){} });
+        if(pr&&pr.catch) pr.catch(function(){ if(isPhone()) fakeFull(); });
         if(!pr && el.webkitRequestFullscreen){ el.webkitRequestFullscreen(); }
+        if(pr&&isPhone()){ setTimeout(function(){ if(!document.fullscreenElement) fakeFull(); },600); }
         autoRotate();
       }catch(e){}
     });
@@ -404,7 +414,7 @@
     var pl=document.getElementById('player'), root=document.documentElement;
     if(!pl) return;
     pl.classList.toggle('fs-fake',on); root.classList.toggle('fs-fake',on);
-    if(!on) root.classList.remove('fs-rot');
+    if(!on){ root.classList.remove('fs-rot'); root.classList.remove('fs-on'); }
   }
   function applyRot(on){
     var root=document.documentElement, pl=document.getElementById('player');
@@ -432,6 +442,7 @@
     var b=document.createElement('button');
     b.type='button'; b.className='btn p-rot'; b.id='p-rot'; b.setAttribute('aria-label','تدوير الفيديو');
     b.innerHTML='<span aria-hidden="true">\u21BB</span><span class="p-rot-t">تدوير</span>';
+    if(isPhone()) b.classList.add('rot-phone');
     b.addEventListener('click',function(){ try{ toggleRot(); }catch(e){} });
     bar.insertBefore(b, bar.firstChild);
   }
