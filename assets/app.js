@@ -5,6 +5,16 @@
   var progress = {}, notes = {}, quiz = {}, resume = {last:null,pos:{}};
   try{ var rr=JSON.parse(localStorage.getItem(KEY_R)||'null'); if(rr&&rr.pos) resume=rr; }catch(e){}
   var saveR=function(){ try{localStorage.setItem(KEY_R,JSON.stringify(resume));}catch(e){} if(window.AplusSync)AplusSync.dirty(); };
+  var KEY_LO='aplus-lastopen-v1';
+  function markOpen(l){
+    try{
+      localStorage.setItem(KEY_LO, JSON.stringify({
+        key:COURSE.key, title:COURSE.title,
+        page:(location.pathname.split('/').pop()||'index.html'),
+        id:l.id, lt:cleanTitle(l), ts:Date.now()
+      }));
+    }catch(e){}
+  }
   var YT_RE=/(?:^|\|\s*)(\d{1,2})\s*-\s*/;
   function ytNum(l){ var m=YT_RE.exec(l.title); return m?m[1]:null; }
   function numLabel(l){ if(l.num) return l.num; var y=ytNum(l); return y?pad(+y):'مقدمة '+l.n; }
@@ -107,6 +117,13 @@
     b.addEventListener('click',function(){ box.hidden=!box.hidden; if(!box.hidden) box.scrollIntoView({behavior:'smooth',block:'center'}); });
     pq.insertBefore(b,pq.firstChild);
   }
+  function closePlayer(){
+    var pl=document.getElementById('player'); if(!pl||pl.hidden) return false;
+    try{ if(ytp&&ytReady&&ytp.pauseVideo) ytp.pauseVideo(); }catch(e){}
+    try{ if(window.AplusMedia) AplusMedia.hide(curLesson); }catch(e){}
+    pl.hidden=true; paintResume();
+    return true;
+  }
   function play(l, startAt){
     var gp=gatedBy(l);
     if(gp){
@@ -118,9 +135,10 @@
     var pl=document.getElementById('player'); if(!pl) return;
     if(curLesson && curLesson!==l) savePos();
     pl.hidden=false;
+    try{ if(history&&history.pushState&&!(history.state&&history.state.player)) history.pushState({player:1},''); }catch(e){}
     if(startAt==null) startAt=resume.pos[l.id]||0;
     if(startAt>0 && l.dur && startAt>l.dur-15) startAt=0;
-    curLesson=l; setLast(l.id); saveR();
+    curLesson=l; setLast(l.id); saveR(); markOpen(l);
     winStart=data.indexOf(l); render(); paintPlayerQuiz(l);
     document.getElementById('p-title').textContent=numLabel(l)+' · '+cleanTitle(l);
     document.getElementById('p-open').href='https://www.youtube.com/watch?v='+l.id+(startAt?'&t='+startAt+'s':'');
@@ -130,7 +148,7 @@
       if(AplusMedia.canPlay(l)){
         try{ if(ytp&&ytReady&&ytp.pauseVideo) ytp.pauseVideo(); }catch(e){}
         AplusMedia.play(l,startAt,{
-          save:function(t){ if(t<3) return; resume.pos[l.id]=Math.floor(t); setLast(l.id); resume.ts=Date.now(); saveR(); paintResume(); var o=document.getElementById('p-open'); if(o) o.href='https://www.youtube.com/watch?v='+l.id+'&t='+Math.floor(t)+'s'; },
+          save:function(t){ if(t<3) return; resume.pos[l.id]=Math.floor(t); setLast(l.id); resume.ts=Date.now(); saveR(); markOpen(l); paintResume(); var o=document.getElementById('p-open'); if(o) o.href='https://www.youtube.com/watch?v='+l.id+'&t='+Math.floor(t)+'s'; },
           end:function(){ resume.pos[l.id]=0; var i=data.indexOf(l); setLast((data[i+1]||l).id); saveR(); paintResume(); render(); }
         });
         paintResume(); return;
@@ -427,5 +445,10 @@
   buildFs();
   buildRot();
   buildSpeed(); paintProgress(); paintResume(); render();
+  try{ if(history&&history.replaceState) history.replaceState({course:1},''); }catch(e){}
+  window.addEventListener('popstate',function(){
+    if(closePlayer()) return;               /* first back closes the video, stays in the course */
+    try{ history.back(); }catch(e){}        /* otherwise keep the normal navigation */
+  });
   /* v99: a fresh load never opens a lesson by itself; the resume box above the list is the only way back */
 })();
