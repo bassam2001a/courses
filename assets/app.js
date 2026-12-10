@@ -181,7 +181,7 @@
     var box=document.createElement('div'); box.className='quiz'; box.hidden=true;
     var qs=QUIZ[l.id].q, gate=QUIZ_GATE_ON&&!!(window.QUIZ_GATE&&QUIZ_GATE[l.id]), nxt=data[data.indexOf(l)+1];
     var step=0, answers=[];
-    function note(){ return '<p class="quiz-note">'+qs.length+(COURSE.topicQuiz?' أسئلة على موضوع الدرس (مش من كلام المدرّس بالحرف). ':' أسئلة من ملخص الدرس. ')+'اضغط على الإجابة وهتنقل للسؤال اللي بعده. لازم '+PASS+'% ('+Math.ceil(qs.length*PASS/100)+' من '+qs.length+')'+(gate&&nxt?' عشان يتفتح الدرس اللي بعده وتقدر تعلّم الدرس ده «خلصت».':' عشان تقدر تعلّم الدرس ده «خلصت».')+'</p>'; }
+    function note(){ var qn=qs.length+(qs.length>10?' سؤال':' أسئلة'); return '<p class="quiz-note">'+qn+(COURSE.topicQuiz?' على موضوع الدرس (مش من كلام المدرّس بالحرف). ':' من ملخص الدرس. ')+'اضغط على الإجابة وهتنقل للسؤال اللي بعده. لازم '+PASS+'% ('+Math.ceil(qs.length*PASS/100)+' من '+qs.length+')'+(gate&&nxt?' عشان يتفتح الدرس اللي بعده وتقدر تعلّم الدرس ده «خلصت».':' عشان تقدر تعلّم الدرس ده «خلصت».')+'</p>'; }
     function showResult(){
       var correct=0, detail='';
       qs.forEach(function(item, i){
