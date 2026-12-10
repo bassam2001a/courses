@@ -8,10 +8,10 @@
 <title>مكتبة كورساتي</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script src="assets/theme.js?v=103"></script>
+<script src="assets/theme.js?v=105"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6bb5'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css?v=103">
-<link rel="stylesheet" href="assets/v81.css?v=103">
+<link rel="stylesheet" href="assets/styles.css?v=105">
+<link rel="stylesheet" href="assets/v81.css?v=105">
 <style>
   .sec{margin-top:28px}
   .sec:first-of-type{margin-top:8px}
@@ -55,6 +55,8 @@
     <p>افتح القسم، خد الدروس بالترتيب، علّم اللي خلصته، واكتب ملاحظاتك — كل حاجة بتتحفظ على جهازك.</p>
     <div class="home-stats" id="home-stats"></div>
   </header>
+
+  <div class="daily" id="daily" hidden></div>
 
   <div class="resume-card" id="last-open" hidden></div>
 
@@ -172,12 +174,11 @@
 
   <div class="acc" id="acc"></div>
 
-  <div class="daily" id="daily" hidden></div>
 </div>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
-<script src="assets/account.js?v=103"></script>
-<script src="assets/motiv.js?v=103"></script>
-<script src="assets/ui.js?v=103"></script>
+<script src="assets/account.js?v=105"></script>
+<script src="assets/motiv.js?v=105"></script>
+<script src="assets/ui.js?v=105"></script>
 <script>
 (function(){
   var box=document.getElementById('last-open'); if(!box) return;
