@@ -308,7 +308,16 @@ button.ob:disabled{opacity:1}
   .wrap:has(>.player:not([hidden]))>.player .player-bar{flex:0 0 auto;padding:8px 12px}
   .wrap:has(>.player:not([hidden]))>.player .speed{flex:0 0 auto}
   .wrap:has(>.player:not([hidden]))>.player .p-pbar{flex:0 0 auto}
-  .wrap:has(>.player:not([hidden]))>.player .player-quiz{flex:0 1 auto;min-height:0;max-height:22vh;overflow:auto}
+  /* the quiz must show whole (question + all choices) without scrolling on short laptop windows */
+  .wrap:has(>.player:not([hidden]))>.player .player-quiz{flex:0 1 auto;min-height:0;max-height:calc(100% - 210px);overflow-y:auto;overflow-x:hidden}
+  .wrap:has(>.player:not([hidden]))>.player .frame{min-height:150px}
+  /* while the quiz is open the speed row is not needed: it gives the quiz the room it needs */
+  .wrap:has(>.player:not([hidden]))>.player:has(#p-quiz .quiz:not([hidden])) .speed{display:none}
+  .wrap:has(>.player:not([hidden]))>.player .player-quiz .quiz-note{font-size:11.5px;line-height:1.45;margin:0 0 8px}
+  .wrap:has(>.player:not([hidden]))>.player .player-quiz .qstep{font-size:11.5px;margin-bottom:5px}
+  .wrap:has(>.player:not([hidden]))>.player .player-quiz .q p{font-size:14px;margin:0 0 6px;line-height:1.45}
+  .wrap:has(>.player:not([hidden]))>.player .player-quiz .qopt{font-size:13.5px;padding:7px 10px;margin-bottom:5px}
+  .wrap:has(>.player:not([hidden]))>.player .player-quiz .q{margin-bottom:8px}
   /* the tools open as a small panel over the bottom of the video, so the video keeps its size */
   .wrap:has(>.player:not([hidden]))>.player{position:relative}
   .wrap:has(>.player:not([hidden]))>.player .player-extra.open{
