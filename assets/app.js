@@ -387,8 +387,10 @@
         if(pl&&pl.classList.contains('fs-fake')){ setFake(false); return; }
         if(document.fullscreenElement){ if(document.exitFullscreen) document.exitFullscreen(); return; }
         var el=fsTarget(); if(!el) return;
-        /* iPhone Safari has no element fullscreen - the video's own player is the way in, and it turns sideways by itself */
+        /* v108: iPhone Safari has no element fullscreen and no screen.orientation.lock, and the system player only turns
+           when the phone itself is turned. So on iOS the site's own player takes the screen, where the rotate control works. */
         if(!el.requestFullscreen && !el.webkitRequestFullscreen){
+          if(isIOS()){ fakeFull(); return; }
           var vv=document.getElementById('mv');
           if(vv && vv.webkitEnterFullscreen){ vv.webkitEnterFullscreen(); return; }
         }
@@ -410,6 +412,13 @@
   }
   /* v101: a rotate control inside fullscreen - ask the phone for landscape, and turn the player itself when the browser says no */
   function isLandscape(){ return window.innerWidth>window.innerHeight; }
+  function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }
+  /* v108: when the phone itself turns to landscape, drop our own rotation so the player is not rotated twice */
+  function syncFakeRot(){
+    var root=document.documentElement;
+    if(!root.classList.contains('fs-fake')) return;
+    if(isLandscape()) root.classList.remove('fs-rot');
+  }
   function setFake(on){
     var pl=document.getElementById('player'), root=document.documentElement;
     if(!pl) return;
@@ -446,6 +455,8 @@
     b.addEventListener('click',function(){ try{ toggleRot(); }catch(e){} });
     bar.insertBefore(b, bar.firstChild);
   }
+  window.addEventListener('resize',syncFakeRot);
+  window.addEventListener('orientationchange',syncFakeRot);
   document.addEventListener('fullscreenchange',function(){
     var el=document.fullscreenElement, on=!!el;
     document.documentElement.classList.toggle('fs-on',on);
