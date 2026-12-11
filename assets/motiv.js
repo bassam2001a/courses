@@ -153,8 +153,13 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',stbInit); else stbInit();
   window.Motiv.studyToday=sget; window.Motiv.fmt=fmt;
   window.Motiv.breakNow=function(){ bs.acc=LIMIT; bs.last=Date.now(); btick(); };
-  window.addEventListener('DOMContentLoaded',function(){
+  function paintDaily(){
     var el=document.getElementById('daily'); if(!el) return;
-    el.innerHTML='<span class="dl">عبارة النهارده</span><span class="dt"></span>'; el.querySelector('.dt').textContent=Motiv.daily(); el.hidden=false;
-  });
+    if(!el.querySelector('.dt')) el.innerHTML='<span class="dl">عبارة النهارده</span><span class="dt"></span>';
+    el.querySelector('.dt').textContent=Motiv.daily(); el.hidden=false;
+  }
+  window.addEventListener('DOMContentLoaded',paintDaily);
+  /* v108: a PWA left open for days kept the same sentence — re-pick when the page becomes visible again or is restored from bfcache */
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') paintDaily(); });
+  window.addEventListener('pageshow',function(e){ if(e.persisted) paintDaily(); });
 })();
