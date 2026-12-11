@@ -373,3 +373,11 @@ html.fs-rot .player.fs-fake .player-extra{display:none!important}
 html.fs-rot .player.fs-fake{top:50%!important;left:50%!important;
   width:100vh!important;height:100vw!important;
   transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
+/* v108: in our own landscape the bar would eat a whole column of the screen - it floats over the video and keeps only the controls */
+html.fs-rot .player.fs-fake .frame{flex:1 1 100%!important}
+html.fs-rot .player.fs-fake .player-bar{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;
+  z-index:6!important;background:transparent!important;border:0!important;box-shadow:none!important;
+  justify-content:flex-start!important;padding:6px 8px!important}
+html.fs-rot .player.fs-fake .player-bar b,
+html.fs-rot .player.fs-fake .player-bar a,
+html.fs-rot .player.fs-fake .player-bar #p-tools{display:none!important}
